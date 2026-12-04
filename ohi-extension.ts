@@ -44,6 +44,7 @@ type OHILayoutInfo = {
     moachigi_multikey_abbreviation_table?: OHIKeyAbbreviation[];
     old_hangeul_layout_type_name?: string;
     link?: string;
+    virtual_typewriter_font?: string;
 };
 
 declare var Ko_type: string;
