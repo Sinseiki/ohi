@@ -4046,10 +4046,14 @@ function ohiStart() {
 
 	if(option.turn_off_OHI) {
 		show_ohiStatusBar(0);	// 보람줄(상태 표시줄) 감추기
-		if(textarea) textarea.style.imeMode = 'active';
+		if(textarea) {
+			textarea.style.imeMode = 'active';
+			textarea.inputMode = 'text';
+		}
 		if(inputs) {
 			for(i=0;i<inputs.length;++i) {
 				if(inputs[i].className=='text') inputs[i].style.imeMode = 'active';
+				if(inputs[i].className=='text') inputs[i].inputMode = 'text';
 			}
 		}
 		return;
@@ -4075,14 +4079,16 @@ function ohiStart() {
 		};
 
 		if(textarea) {
-			textarea.style.imeMode = 'disabled';
 			textarea.onmousedown = onmousedown;
+			textarea.style.imeMode = 'disabled';
+			textarea.inputMode = 'none';
 		}
 
 		if(inputs) {
 			for(i=0;i<inputs.length;++i) {
 				if(inputs[i].className=='text') {
 					inputs[i].style.imeMode = 'disabled';
+					inputs[i].inputMode = 'none';
 					inputs[i].onmousedown = onmousedown;
 				}
 			}
