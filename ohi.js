@@ -164,7 +164,7 @@ var backup_prev_cursor_position = -1; // 앞선 상태의 가리키개 자리 (�
 var abbreviation_processing_state = 0; // 줄임말 처리를 하고 있는지를 나타내는 변수
 
 var ohiStatus = document.createElement('div');
-var ohiTimeout = 0;
+var ohi_initialization_state = 0; // 0: 마련하기 전, 1: 마련됨, 2: 마련하는 중, -1: 마련하지 못함
 
 var sign_ext_state = 0; // 기호 확장 배열을 쓰고 있는지를 나타냄
 var phoneme_input_state = 0 // 풀어쓰기로 넣고 있는지를 나타냄 (ohiInsert 함수에 알림)
@@ -180,6 +180,9 @@ var shiftlock_click = 0; // 배열표에서 Shift Lock을 누른 상태
 var browser = '', browser_ver = 0, nu = navigator.userAgent;
 var dkey, ukey;
 
+var composition_target = null; // 조합 중인 낱내자를 넣은 글상자
+var moachigi_target = null; // 모아치기나 나눠치기 글쇠를 처음 누른 글상자
+var moachigi_held_keys = new Set(); // 아직 떼지 않은 물리 글쇠 이름
 var pressed_keys = []; // 모아친 글쇠들의 값
 var prev_pressed_keys = []; // 바로 앞에 모아친 글쇠들의 값
 var prev_class = []; // 바로 앞에 모아친 줄임말의 종류(품사 등)
@@ -519,6 +522,7 @@ function ohiInsert(f,m,q) { // Insert
 }
 
 function ohiInput(f,m,c) {
+	composition_target = f;
 	if(document.selection && browser=="MSIE" && browser_ver<10 ) { // IE ~9
 		var s=document.selection.createRange(), t=s.text;
 		if(t && document.selection.clear) document.selection.clear();
@@ -613,7 +617,7 @@ function change_syllable_from_NFD_to_NFC(f) { // 첫가끝(NFD) → 완성형(NF
 		if(i>=0) {
 		// 호환 자모로 바꿈
 			for(j=0;j<NFD_stack.combined_phoneme.length;++j) ohiBackspace(f);
-			ohiInsert(f,0,NFD_to_compatibility_phoneme_list[i+1]);
+			ohiInput(f,0,NFD_to_compatibility_phoneme_list[i+1]);
 		}
 	}
 	else if(option.use_hangeul_compatibility_jamo_when_entering_old_hangeul && is_old_hangeul_input() && !option.only_NFD_hangeul_encoding
@@ -693,6 +697,7 @@ function complete_hangeul_syllable(f) {
 // option.only_NFD_hangeul_encoding==0 : 첫가끝 조합형 낱내자(NFD)를 완성형 낱내자(NFC)로 바꿈
 // option.only_NFD_hangeul_encoding==1 : 완성형 낱내자(NFC)를 첫가끝 조합형 낱내자(NFD)로 바꿈
 
+	if(composition_target && (ohiQ[0]+ohiQ[3]+ohiQ[6] || NFD_stack.phoneme.length)) f = composition_target;
 	if(typeof f == 'undefined' || !f) f = document.getElementById('inputText');
 	var c,i,j,k;
 
@@ -715,6 +720,7 @@ function complete_hangeul_syllable(f) {
 
 	ohiInsert(f,0,0);
 	initialize_NFD_stack();
+	composition_target = null;
 	if(!abbreviation_processing_state) prev_cursor_position = -1;
 }
 
@@ -1047,7 +1053,7 @@ function seek_moachigi_abbreviation(abbreviation_table) { // 모아치기 자판
 		if(double_multikey_abbreviated_state) {
 		// 줄여넣기 조합을 이미 두 차례 이어서 했을 때
 			// 이전 글쇠 조합이 지정된 줄임말 글쇠 조합은 건너뜀
-			if(typeof abbreviation_table[i].prev_keys != 'undefined' && abbreviation_table[i].prev_keys.length) continue;
+			if (typeof abbreviation_table[i].prev_keys != 'undefined' && abbreviation_table[i].prev_keys.length) continue;
 		}
 
 		if(pressed_keys.length != abbreviation_table[i].keys.length) continue;
@@ -1488,7 +1494,7 @@ function ohiHangeul3_moa(f,e) { // 모아치기 세벌식 자판 처리
 		if(special_keys.indexOf(pressed_keys[i])>=0) {
 			if(!i) front_special.push(pressed_keys[0]);
 			else rear_special.push(pressed_keys[i]);
-			pressed_keys.splice(i,1);
+			pressed_keys.splice(i--,1);
 		}
 		else pressed_chars.push(convert_into_unicode_hangeul_phoneme(layout[pressed_keys[i]-33]));
 	}
@@ -1562,6 +1568,8 @@ function ohiHangeul3_moa(f,e) { // 모아치기 세벌식 자판 처리
 		chars.push(c);
 	}
 	
+	while(chars.length && special_keys.indexOf(chars[0])>=0) front_special.push(chars.shift());
+
 	for(i=0;i<front_special.length;++i) {
 		c=front_special[i];
 
@@ -1577,11 +1585,6 @@ function ohiHangeul3_moa(f,e) { // 모아치기 세벌식 자판 처리
 
 	for(i=0;i<chars.length;++i) {
 		c=chars[i];
-		if(!i && special_keys.indexOf(c)>=0) {
-			special.push(c);
-			continue;
-		}
-
 		if(unicode_cheos.indexOf(c)>=0) cheos.push(c);
 		else if(unicode_ga.indexOf(c)>=0) ga.push(c);
 		else if(unicode_ggeut.indexOf(c)>=0) ggeut.push(c);
@@ -1605,7 +1608,7 @@ function ohiHangeul3_moa(f,e) { // 모아치기 세벌식 자판 처리
 		prev_cursor_position = -1;
 
 		if(c==8) { // 뒷걸음쇠(backspace)
-			if(!ohiHangeul_moa_backspace(f,e)) continue;
+			if(ohiHangeul_moa_backspace(f,e)) continue;
 			if(e.preventDefault) e.preventDefault();
 			ohiBackspace(f);
 		}
@@ -1669,10 +1672,12 @@ function sign_layout_input(f,e,key) {
 	if(Ko_type.substr(0,3)=='3m-') { // 세모이 자판을 비롯한 모아치기 자판
 		if(sign_ext_state>0) {
 		// 기호 확장 배열에서 기호를 넣음
-			c=sign_layout[key-33][sign_ext_state-1];
-			ohiInsert(f,0,c);
+			var row=sign_layout[key-33];
+			c=row && row[sign_ext_state-1];
+			var valid=typeof c=='number' && c>0;
+			if(valid) ohiInsert(f,0,c);
 			esc_ext_state();
-			return 1;
+			return valid ? 1 : 0;
 		}
 		else if(key<0 && key>-4) {
 		// 기호 확장 배열로 들어감
@@ -3035,7 +3040,8 @@ function convert_into_reverse_direct_typing_chars(f, text, nth) { // 글에 들�
 function add_option(opts, opt_name, footer) {
 	var opt = document.getElementById('option_' + opt_name);
 	eval('var opt_var = option.' + opt_name);
-	var opt_html = '<input name="' + opt_name + '" class="checkbox" type="checkbox"' + (opt_var ? ' checked="checked"' : '') + ' onclick="option.' + opt_name + '=this.checked; ' + footer;
+	var change = opt_name=='force_normal_typing' ? 'ohiChange_force_normal_typing(this.checked); ' : 'option.' + opt_name + '=this.checked; ';
+	var opt_html = '<input name="' + opt_name + '" class="checkbox" type="checkbox"' + (opt_var ? ' checked="checked"' : '') + ' onclick="' + change + footer;
 	if(!opt) opt = appendChild(opts, 'div', 'option', 'option_' + opt_name, opt_html);
 	opt.style.display = 'block';
 	return opt;
@@ -3201,6 +3207,11 @@ function show_keyboard_layout(type) {
 	var e=window.event;
 	var rows = document.getElementById('keyboardLayout');
 	if(!rows) return false;
+	// 입력기를 마련하지 못했을 때에는 배열표를 감춤
+	if(ohi_initialization_state==-1) {
+		rows.style.display = 'none';
+		return false;
+	}
 	rows.style.position = 'relative';
 	rows.style.display = 'block';
 
@@ -3559,13 +3570,14 @@ function copyToClipboard(text) {
 
 
 function ohiStart() {
-	// 입력 기능이나 자판을 다시 마련하기 전에 나눠치기 입력을 확정합니다.
-	if(typeof OHIExtension != 'undefined') OHIExtension.flushPartialChord();
+	if(!document.body || ohi_initialization_state!=1 && ohi_initialization_state!=2) return;
+	// 입력 기능이나 자판을 다시 마련하기 전에 모아 둔 글쇠를 마무리함
+	flush_moachigi_input();
 	var i;
 	var textarea=document.getElementById('inputText');
 	var inputs=document.getElementsByTagName("INPUT");
 
-	complete_hangeul_syllable(this);
+	complete_hangeul_syllable();
 
 	if(option.turn_off_OHI) {
 		show_ohiStatusBar(0);	// 보람줄(상태 표시줄) 감추기
@@ -3597,6 +3609,7 @@ function ohiStart() {
 		show_ohiStatusBar(1);
 
 		var onmousedown = function(e) {
+			if(ohi_initialization_state!=1) return;
 			complete_hangeul_syllable(this);
 			prev_cursor_position = -1;
 		};
@@ -3669,7 +3682,6 @@ function ohiStart() {
 			show_direct_typing_text();
 		}
 	}
-	else ohiTimeout = setTimeout("ohiStart()",100);
 }
 
 function show_keyboard_layout_info() {
@@ -3859,26 +3871,37 @@ function find_sublayout(layout_info) {
 }
 
 
-function ohiChange(KE, type_name) {
-	var f=document.getElementById('inputText');
-	if(typeof OHIExtension != 'undefined') OHIExtension.flushPartialChord(f);
-	inputText_focus();
+// 나눠치기와 모아치기로 모아 둔 글쇠를 처음 누른 글상자에 넣음
+function flush_moachigi_input() {
+	if(typeof OHIExtension != 'undefined') OHIExtension.flushPartialChord();
+	if(moachigi_target && current_layout_info.type_name && is_moachigi_input())
+		finish_moachigi_chord(moachigi_target,0);
+}
 
-	// 자판을 바꾸기 전에 모아친 글쇠를 처리함
-	if(f && current_layout_info.type_name && is_moachigi_input()) {
-		while(pressed_keys.indexOf(16)>=0) pressed_keys.splice(pressed_keys.indexOf(16),1);
-		if(pressed_keys.length) ohiHangeul3_moa(f,0);
-	}
-
-	pressed_keys=[];
-	pressing_keys=0;
+function complete_input_before_layout_change() {
+	flush_moachigi_input();
+	clear_moachigi_keys();
 	prev_pressed_keys=[];
 	prev_class=[];
+	double_multikey_abbreviated_state=0;
+	prev_cursor_position=backup_prev_cursor_position=-1;
 
-	// 한글 낱내자 조합을 끊음
-	if(f) complete_hangeul_syllable(f);
-
+	if(composition_target || document.getElementById('inputText')) complete_hangeul_syllable();
 	esc_ext_state();
+}
+
+// 글상자나 글을 넣을 자리가 바뀔 때 모아치기 줄임말이 이어지지 않게 함
+function flush_moachigi_before_target_change() {
+	if(current_layout_info.type_name && is_moachigi_input() && (moachigi_target || composition_target))
+		complete_input_before_layout_change();
+	else flush_moachigi_input();
+}
+
+function ohiChange(KE, type_name) {
+	if(ohi_initialization_state!=1 && ohi_initialization_state!=2) return;
+	var f=document.activeElement;
+	complete_input_before_layout_change();
+	inputText_focus(f && (f.nodeName=='TEXTAREA' || f.nodeName=='INPUT' && f.type=='text') ? f : undefined);
 	var prev_layout_info = typeof current_layout_info != 'undefined' ? current_layout_info : null;
 	
 	if(KE.toLowerCase()=='en') KE='En';
@@ -3907,8 +3930,7 @@ function ohiChange_between_same_type(type) {	// 같은 한·영 종류의 배열
 	if(type=='En') {
 		for(i=0;i<En_type_array.length;++i)
 			if(En_type.toLowerCase()==En_type_array[i].toLowerCase()) j=i;
-		En_type = En_type_array[(j+1)%i];
-		ohiChange('En',En_type);
+		ohiChange('En',En_type_array[(j+1)%i]);
 		return;
 	}
 
@@ -3936,9 +3958,8 @@ function ohiChange_between_same_type(type) {	// 같은 한·영 종류의 배열
 	for(i=0;i<Ko_type_array.length;++i)
 		if(Ko_type.toLowerCase()==Ko_type_array[i].toLowerCase()) j=i;
 
-	if(type!='Ko' && (Ko_type.substr(0,1)=='2'&&Ko_type_array[(j+1)%i].substr(0,1)!='2' || Ko_type.substr(0,1)!='2'&&Ko_type_array[(j+1)%i].substr(0,1)=='2')) Ko_type = Ko_type_array[0];
-	else Ko_type = Ko_type_array[(j+1)%i];
-	ohiChange('Ko',Ko_type);
+	if(type!='Ko' && (Ko_type.substr(0,1)=='2'&&Ko_type_array[(j+1)%i].substr(0,1)!='2' || Ko_type.substr(0,1)!='2'&&Ko_type_array[(j+1)%i].substr(0,1)=='2')) ohiChange('Ko',Ko_type_array[0]);
+	else ohiChange('Ko',Ko_type_array[(j+1)%i]);
 }
 
 function ohiChange_KE(type) {	// 한·영 상태 바꾸기
@@ -3953,7 +3974,7 @@ function ohiChange_KE(type) {	// 한·영 상태 바꾸기
 }
 
 function ohiChange_KBD_type(type) {	// 기준 자판 바꾸기
-	if(typeof OHIExtension != 'undefined') OHIExtension.flushPartialChord();
+	complete_input_before_layout_change();
 	if(type === undefined || !type) {
 		ohi_KBD_type = ohi_KBD_type=='QWERTY' ? 'QWERTZ' : ohi_KBD_type=='QWERTZ' ? 'AZERTY' : 'QWERTY';
 		ohiStart();
@@ -3971,7 +3992,7 @@ function ohiChange_enable_sign_ext(op) {
 	show_keyboard_layout(option.show_layout);
 
 	var checkbox = document.getElementsByName('sign_extension');
-	if(checkbox && typeof checkbox[0].checked != 'undefined') checkbox[0].checked = option.enable_sign_ext;
+	if(checkbox && checkbox[0] && typeof checkbox[0].checked != 'undefined') checkbox[0].checked = option.enable_sign_ext;
 }
 
 function ohiChange_enable_old_hangeul_input(op) {
@@ -3991,11 +4012,13 @@ function ohiChange_enable_phonemic_writing(op) {
 }
 
 function ohiChange_force_normal_typing(op) { // 모아치기 자판을 이어치기(일반 타자법)으로 치게 하기
-	if(typeof op != 'undefined' && op=='off' || op=='0') option.force_normal_typing = 0;
-	else option.force_normal_typing = 1;
+	var normal_typing = op=='off' || op=='0' ? 0 : 1;
+	// 타자법을 바꾸기 전에 앞선 타자법으로 모은 글쇠와 낱내를 마무리함
+	if(option.force_normal_typing!=normal_typing) complete_input_before_layout_change();
+	option.force_normal_typing = normal_typing;
 
 	var checkbox = document.getElementsByName('force_normal_typing');
-	if(checkbox && typeof checkbox[0].checked != 'undefined') checkbox[0].checked = option.force_normal_typing;	
+	if(checkbox && checkbox[0]) checkbox[0].checked = option.force_normal_typing;
 }
 
 function Sin3_hangeul_extension() {
@@ -4025,6 +4048,7 @@ function ohiKeyswap(e,key) {
 }
 
 function ohiKeypress(e) {
+	if(ohi_initialization_state!=1) return;
 	if(onkeypress_skip) return false;
 	
 	var key_pressed=0; // 특수 기능 글쇠가 아닌 글쇠(일반 글쇠)가 눌렸는지
@@ -4061,8 +4085,8 @@ function ohiKeypress(e) {
 			if(e.preventDefault) e.preventDefault();
 			key_pressed=1;
 
-			if(is_moachigi_input()) pressed_key_accumulation(f,e,key);
-			else {
+			// 모아치기 일반 글쇠는 누름 일거리(keydown)에서만 다룸
+			if(!is_moachigi_input()) {
 				if((document.selection && document.selection.createRange().text.length!=1) || (f.selectionEnd+1 && f.selectionEnd-f.selectionStart!=1))
 					ohiInsert(f,0,0);
 				if(ohi_KE.substr(0,2)=='Ko') {
@@ -4077,6 +4101,7 @@ function ohiKeypress(e) {
 }
 
 function ohiKeydown(e) {
+	if(ohi_initialization_state!=1) return;
 	if(option.turn_off_OHI) {
 		show_NCR_text();
 		show_direct_typing_text();
@@ -4089,18 +4114,22 @@ function ohiKeydown(e) {
 	var KE = ohi_KE;
 
 	if(f.type=='text' && n=='INPUT' || n=='TEXTAREA') {
+		// 다른 글상자에서 글쇠를 누르기 전에 앞 글상자의 입력을 마무리함
+		if(moachigi_target && moachigi_target!=f) flush_moachigi_before_target_change();
+		if(composition_target && composition_target!=f && (ohiQ[0]+ohiQ[3]+ohiQ[6] || NFD_stack.phoneme.length))
+			complete_hangeul_syllable();
 		// 자판을 바꾸는 기능 글쇠는 누를 때 처리함
 		var shortcut=0;
 		if(!e.isComposing && e.keyCode!=229 && !e.metaKey && !(e.getModifierState && e.getModifierState('AltGraph'))) {
 			if(!e.altKey && e.ctrlKey && !e.shiftKey && e.key=='Enter') shortcut=13;
 			else if(!e.altKey && e.ctrlKey!=e.shiftKey && (e.key==' ' || e.code=='Space')) shortcut=32;
 			else if(e.altKey && !e.ctrlKey && !e.shiftKey) {
-				var digit=/^Digit[123]$/.test(e.code) ? e.code.substr(5) : e.key;
-				if(digit=='1' || digit=='2' || digit=='3') shortcut=digit.charCodeAt(0);
+				var physical=moachigi_physical_key(e);
+				if(/^Digit[123]$/.test(physical)) shortcut=physical.charCodeAt(5);
 			}
 		}
 		if(shortcut) {
-			if(typeof OHIExtension != 'undefined') OHIExtension.flushPartialChord();
+			// 자판을 바꾸는 함수에서 나눠치기를 마무리함
 			if(!e.repeat) {
 				if(shortcut==13) ohiChange_KBD_type(); // 기준 자판 바꾸기
 				else if(shortcut==32) ohiChange_KE(); // 한·영 상태 바꾸기
@@ -4117,6 +4146,7 @@ function ohiKeydown(e) {
 					else ohiChange_between_same_type('K3');
 				}
 			}
+			else if(typeof OHIExtension != 'undefined') OHIExtension.flushPartialChord();
 			tableKey_press(shortcut);
 			onkeypress_skip=1;
 			if(e.preventDefault) e.preventDefault();
@@ -4145,8 +4175,28 @@ function ohiKeydown(e) {
 	 		return false;
 		}
 
+		// 모아치기는 일반 글쇠도 누를 때 모음
+		if(KE=='Ko' && is_moachigi_input() && !e.isComposing && e.keyCode!=229 &&
+		   !e.ctrlKey && !e.altKey && !e.metaKey && !(e.getModifierState && e.getModifierState('AltGraph')) &&
+		   e.key && e.key.length==1) {
+			var c=ohiKeyswap(e,e.key.charCodeAt(0));
+			if(33<=c && c<=126) {
+				if(f.id=='inputText') {show_NCR_text();show_direct_typing_text();}
+				pressed_key_accumulation(f,e,c);
+				tableKey_press(c);
+				onkeypress_skip=1;
+				if(e.preventDefault) e.preventDefault();
+				return false;
+			}
+		}
+
 		if(e.keyCode==8) {	// Backspace
 			tableKey_press(e.keyCode);
+			if(sign_ext_state && Ko_type.substr(0,3)=='3m-' && KE=='Ko') {
+				esc_ext_state();
+				if(e.preventDefault) e.preventDefault();
+				return false;
+			}
 			if(is_moachigi_input()) {
 				if(e.preventDefault) e.preventDefault();
 				pressed_key_accumulation(f,e,key);
@@ -4247,24 +4297,19 @@ function ohiKeydown(e) {
 }
 
 function ohiKeyup(e) {
+	if(ohi_initialization_state!=1) return;
 	var e=e||window.event, f=e.target||e.srcElement;
 	var KE=ohi_KE.substr(0,2);
 	var exceptional_keys = [32,13,8,16]; // 사이띄개(32), 줄바꾸개(13), 뒷걸음쇠(8), 윗글쇠(16)
 
-	if(onkeyup_skip || option.turn_off_OHI || (e.keyCode<47 && exceptional_keys.indexOf(e.keyCode)<0)) {}
+	if(onkeyup_skip || option.turn_off_OHI || (e.keyCode<47 && exceptional_keys.indexOf(e.keyCode)<0 &&
+	   !(e.keyCode==0 && (is_moachigi_input() || typeof OHIExtension != 'undefined' && OHIExtension.isPartialEnabled())))) {}
 	else if(!option.force_normal_typing && KE=='Ko' && Ko_type.substr(0,3)=='3m-') {
-		// 모아치기에 쓰이지 않는 기능 글쇠와 오른쪽 숫자판은 글쇠 수에서 빼지 않음
-		var moa_key = exceptional_keys.indexOf(e.keyCode)>=0 || // 예외 글쇠일 때
-			(!(96<=e.keyCode && e.keyCode<=111) && // 오른쪽 숫자판 글쇠가 아닐 때
-				/^[!-~]$/.test(e.key)); // 일반 글쇠일 때 (ASCII 33~126)
-
-		if(e.keyCode==16 || moa_key && pressing_keys && !--pressing_keys) { // 윗글쇠(16)를 떼었거나 모든 글쇠를 뗌
-			while(pressed_keys.indexOf(16)>=0) pressed_keys.splice(pressed_keys.indexOf(16),1);
-			if(pressed_keys.length) ohiHangeul3_moa(f,e);
-			prev_pressed_keys = pressed_keys.slice();
-			pressed_keys=[];
-			pressing_keys=0;
+		var physical=moachigi_physical_key(e);
+		if(release_moachigi_key(physical)) {
+			if(!pressing_keys) finish_moachigi_chord(f,e);
 		}
+		else if(moachigi_held_keys.size && moachigi_unknown_keyup(e,physical)) finish_moachigi_chord(f,e);
 	}
 	else if(typeof OHIExtension != 'undefined' && OHIExtension.tryPartialKeyup(f,e)) {}
 	else if(KE=='Ko' && Ko_type=='2-Gaon26KM') {
@@ -4287,12 +4332,117 @@ function ohiKeyup(e) {
 	if(f.id=='inputText') {show_NCR_text();show_direct_typing_text();}
 }
 
+// 물리 글쇠 이름이 없으면 옛 글쇠 부호값과 기준 자판의 윗글·아랫글로 글쇠 자리를 짐작함
+function moachigi_physical_key(e) {
+	if(e.code && e.code!='Unidentified') return e.code;
+	if(e.isComposing || e.keyCode==229) return '';
+	var key=e.key||'', k=e.keyCode;
+	// 누름과 놓임에서 쓰이는 옛 글쇠 부호값을 먼저 살핌
+	if(96<=k && k<=105) return 'Numpad'+(k-96);
+	if(106<=k && k<=111) return ['NumpadMultiply','NumpadAdd','NumpadComma','NumpadSubtract','NumpadDecimal','NumpadDivide'][k-106];
+	// 오른쪽 숫자판은 같은 문자가 적힌 일반 글쇠와 구별함
+	if(e.location==3) {
+		if(k==13) return 'NumpadEnter';
+		if(48<=k && k<=57) return 'Numpad'+(k-48);
+		if(/^[0-9]$/.test(key)) return 'Numpad'+key;
+		var keys=['Insert','End','ArrowDown','PageDown','ArrowLeft','Clear','ArrowRight','Home','ArrowUp','PageUp',
+			'.',',','Delete','+','-','*','/','Enter','=','NumLock'];
+		var numpad_codes=['Numpad0','Numpad1','Numpad2','Numpad3','Numpad4','Numpad5','Numpad6','Numpad7','Numpad8','Numpad9',
+			'NumpadDecimal','NumpadDecimal','NumpadDecimal','NumpadAdd','NumpadSubtract','NumpadMultiply','NumpadDivide','NumpadEnter','NumpadEqual','NumLock'];
+		return numpad_codes[keys.indexOf(key)] || '';
+	}
+	if(k==16 || key=='Shift') return e.location==1 ? 'ShiftLeft' : e.location==2 ? 'ShiftRight' : '';
+	if(k==8 || key=='Backspace') return 'Backspace';
+	if(k==13 || key=='Enter') return 'Enter';
+	if(k==32 || key==' ' || key=='Spacebar') return 'Space';
+	if(48<=k && k<=57) return 'Digit'+(k-48);
+	if(k==226) return 'IntlBackslash'; // ISO 자판에서 쓰는 왼쪽 윗글쇠 옆 글쇠
+
+	// 쿼티 화상 배열표의 자리 순서와 같게 둠
+	var codes=['Backquote','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace',
+		'Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Backslash',
+		'CapsLock','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter',
+		'ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight'];
+
+	// 옛 글쇠 부호값을 쿼티의 아랫글 부호값으로 바꿈 (누름·놓임 일거리에 한함)
+	var c=0;
+	// k는 keycode값, c는 ASCII 부호값
+
+	if(k==59 || k==61 || 65<=k && k<=90) c=k; // 59,61: ;= , 65~90: A~Z
+	else if(k==173) c=45; // 173: -
+	else if(186<=k && k<=192) c=[59,61,44,45,46,47,96][k-186]; // 186~192: ;=,-./`
+	else if(219<=k && k<=222) c=[91,92,93,39][k-219]; // 219~222: [\]'
+
+	if(!c) {
+		if(key.length!=1) return '';
+		if((ohi_KBD_type=='QWERTZ' || ohi_KBD_type=='AZERTY') && (key=='<' || key=='>')) return 'IntlBackslash';
+		c=key.charCodeAt(0);
+	}
+	// 본체에서 쓰는 기준 자판의 자리 바꿈을 따름
+	c=ohiKeyswap(e,c);
+	var i=dkey.indexOf(c);
+	if(i<0) i=ukey.indexOf(c);
+	return codes[i] || '';
+}
+
+// 놓은 글쇠를 알아낼 수 없는 때에만 모아 둔 글쇠를 마무리함
+function moachigi_unknown_keyup(e,physical) {
+	if(e.isComposing || e.keyCode==229) return false;
+	// 실제 글쇠 이름이나 옛 글쇠 부호값으로 알아낸 다른 글쇠는 무시함
+	if(physical && (e.code && e.code!='Unidentified' || e.keyCode)) return false;
+	// 글쇠 식별이 불가하거나 낱자 글쇠를 입력한 걸로 추정할 수 있으면 모아 둔 글쇠를 마무리함
+	return !e.key || e.key=='Unidentified' || e.key.length==1;
+}
+
+// 모아치기와 나눠치기에 쓰는 글쇠와 글상자를 함께 기억함
+function register_moachigi_key(f,physical,key) {
+	if(!physical) return;
+	if(!moachigi_held_keys.size) moachigi_target=f;
+	moachigi_held_keys.add(physical);
+	pressing_keys=moachigi_held_keys.size;
+	pressed_keys.push(key);
+}
+
+// 실제로 모아 둔 물리 글쇠를 놓았을 때만 글쇠 수를 줄임
+function release_moachigi_key(physical) {
+	if(!pressing_keys || !physical || !moachigi_held_keys.delete(physical)) return false;
+	pressing_keys=moachigi_held_keys.size;
+	return true;
+}
+
+// 모아치기와 나눠치기에 공통으로 쓰는 입력 상태를 비움
+function clear_moachigi_keys() {
+	moachigi_target=null;
+	moachigi_held_keys.clear();
+	pressed_keys=[];
+	pressing_keys=0;
+}
+
+function finish_moachigi_chord(f,e) {
+	if(pressed_keys.length) ohiHangeul3_moa(moachigi_target||f,e);
+	prev_pressed_keys=pressed_keys.slice();
+	clear_moachigi_keys();
+}
+
 function pressed_key_accumulation(f,e,key) {
-	if(pressed_keys.length && pressed_keys[pressed_keys.length-1]==key) {
+	var moa = key!=17 && is_moachigi_input();
+	var physical = moa ? moachigi_physical_key(e) : null;
+	if(moa && !pressing_keys) {
+		moachigi_target = f;
+		moachigi_held_keys.clear();
+	}
+	if(moa && !physical) {
+		// 물리 글쇠를 알아낼 수 없으면 앞서 모은 글쇠를 넣고 이 글쇠만 따로 넣음
+		finish_moachigi_chord(f,e);
+		pressed_keys=[key];
+		// 물리 글쇠를 알아낼 수 없지만 해당 글쇠에 약어가 있을 수 있으므로 한 번 더 다룸
+		finish_moachigi_chord(f,e);
+		return;
+	}
+	if(pressed_keys.length && pressed_keys[pressed_keys.length-1]==key && (!moa || moachigi_held_keys.has(physical))) {
 	// 한 글쇠가 오래 눌려서 같은 문자가 들어왔을 때
-		ohiHangeul3_moa(f,e);
-		pressed_keys=[];
-		pressing_keys=0;
+		ohiHangeul3_moa(moachigi_target||f,e);
+		clear_moachigi_keys();
 		prev_cursor_position = -1;
 		if(key==8) {
 			ohiHangeul_moa_backspace(f,e);
@@ -4301,8 +4451,11 @@ function pressed_key_accumulation(f,e,key) {
 		ohiHangeul3(f,e,key);
 	}
 	else {
-		++pressing_keys;
-		pressed_keys.push(key);
+		if(moa) register_moachigi_key(f,physical,key);
+		else {
+			++pressing_keys;
+			pressed_keys.push(key);
+		}
 	}
 }
 
@@ -4323,7 +4476,7 @@ function url_query() {
 	for(var i=0; i<fields.length; ++i){
 		field = fields[i].split('=')[0].toLowerCase();
 		value = fields[i].split('=')[1];
-		TF = !value || value=='0' || value.toLowerCase=='f' || value.toLowerCase=='false' ? 0 : 1;
+		TF = !value || value=='0' || value.toLowerCase()=='f' || value.toLowerCase()=='false' ? 0 : 1;
 		if(value===undefined || !value) continue;
 
 		if(field=='kbd') { // 기준 자판
@@ -4349,7 +4502,7 @@ function url_query() {
 			option.square_layout = TF;
 		}
 		else if(field=='normal_typing' || field=='nt') { // 모아치기 자판을 이어치기로 쓰기
-			option.force_normal_typing = TF;
+			ohiChange_force_normal_typing(TF);
 		}
 		else if(field=='ncr') { // HTML 문자 참조 보이기
 			option.NCR = TF;
@@ -4430,6 +4583,7 @@ function tableKey_press(key) {
 }
 
 function tableKey_clicked(e, key_num, dk, uk){
+	if(ohi_initialization_state!=1) return;
 	inputText_focus();
 	var key, f = document.getElementById('inputText');
 	var n=f.nodeName||f.tagName;
@@ -4464,6 +4618,10 @@ function tableKey_clicked(e, key_num, dk, uk){
 		return;
 	}
 	if(dk==8 && !shift_click) {	// Backspace
+		if(sign_ext_state && Ko_type.substr(0,3)=='3m-' && KE=='Ko') {
+			esc_ext_state();
+			return false;
+		}
 		if(option.abbreviation && prev_cursor_position>=0) {
 		// 이어치기 자판으로 줄임말을 넣은 뒤
 			ohiHangeul_moa_backspace(f,e);
@@ -4750,8 +4908,50 @@ if('ab'.substr(-1) != 'b') {
 ohi_code_tables();
 browser_detect();
 
-ohiStart();
-url_query();
+// 글상자를 벗어나거나 마우스로 글을 넣을 자리를 바꾸기 전에 모아 둔 글쇠를 마무리함
+if(document.addEventListener) {
+	document.addEventListener('focusout',function(e) {
+		if(ohi_initialization_state==1 && (e.target==moachigi_target || e.target==composition_target))
+			flush_moachigi_before_target_change();
+	},true);
+	document.addEventListener('mousedown',function() {
+		if(ohi_initialization_state==1 && (moachigi_target || composition_target))
+			flush_moachigi_before_target_change();
+	},true);
+	window.addEventListener('blur',function() {
+		if(ohi_initialization_state==1) flush_moachigi_before_target_change();
+	});
+}
+
+// 웹 문서를 다 읽은 뒤에 입력기를 처음 마련하고 주소에 지정된 설정을 반영함
+function ohiInitialize() {
+	if(ohi_initialization_state) return;
+	ohi_initialization_state=2;
+	try {
+		ohiStart();
+		url_query();
+		if(document.getElementById('keyboardLayout')) show_keyboard_layout(1);
+		ohi_initialization_state=1;
+	}
+	catch(e) {
+		// 입력기를 마련하지 못하더라도 웹 누비개의 글 넣기 기능은 그대로 쓸 수 있게 함
+		ohi_initialization_state=-1;
+		var fields=document.querySelectorAll('#inputText, input.text');
+		for(var i=0;i<fields.length;++i) {
+			fields[i].removeAttribute('inputmode');
+			fields[i].style.imeMode='active';
+			fields[i].onmousedown=null;
+		}
+		show_ohiStatusBar(0);
+		var rows=document.getElementById('keyboardLayout');
+		if(rows) rows.style.display='none';
+		console.error(e);
+	}
+}
+
+if(document.readyState == 'loading')
+	document.addEventListener('DOMContentLoaded',ohiInitialize,{once:true});
+else ohiInitialize();
 
 //show_ohiStatusBar(0);	// 보람줄(상태 표시줄) 감추기
 //ohiChange_enable_sign_ext(0);	// 세벌식 자판의 기호 확장 기능 끄기
