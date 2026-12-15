@@ -68,6 +68,13 @@ declare var NFD_stack: {
 };
 declare var pressed_keys: number[];
 declare var pressing_keys: number;
+declare var moachigi_target: HTMLInputTarget | null;
+declare var moachigi_held_keys: Set<string>;
+declare function ohi_physical_key(e: KeyboardEvent): string;
+declare function register_moachigi_key(f: HTMLInputTarget, physical: string, key: number): void;
+declare function moachigi_unknown_keyup(e: KeyboardEvent, physical: string): boolean;
+declare function release_moachigi_key(physical: string): boolean;
+declare function clear_moachigi_keys(): void;
 declare function ohiHangeul2(f: HTMLInputTarget, e: OHIInputEvent, key: number): void;
 declare var compatibility_ggeut: number[];
 declare function convert_into_ohi_hangeul_phoneme(c: number): number;
@@ -560,27 +567,11 @@ namespace OHIExtension {
     // 세모이를 비롯한 세벌식 모아치기 자판은 여기서 처리하지 않습니다.
     const partialTypes = ['2-KSX5002', '2-KPS9256', '2-Dujule', '2-Gaon26KM'];
     let partialEnabled = false;
+    // 본체의 모아치기 상태를 함께 쓰되 나눠치기로 모은 글쇠인지는 따로 기억합니다.
     let partialPending = false;
-    let partialTarget: HTMLInputTarget | null = null;
-    const partialHeldKeys = new Set<string>();
     let repeatingPartialKey: string | null = null;
 
-    /** 눌림과 해제에서 같은 물리 글쇠를 알아봅니다. */
-    function partialPhysicalKey(e: KeyboardEvent) {
-        return e.code && e.code !== 'Unidentified' ? e.code : '';
-    }
-
-    // 입력창이나 브라우저에서 포커스가 사라지면 미완성 부분 모아치기를 원래 입력창에 확정합니다.
-    document.addEventListener('focusout', e => {
-        if (e.target === partialTarget) flushPartialChord();
-    }, true);
-    // 마우스로 글을 넣을 자리를 바꾸기 전에도 먼저 모아 둔 글쇠를 입력합니다.
-    document.addEventListener('mousedown', () => {
-        if (partialPending) flushPartialChord();
-    }, true);
-    window.addEventListener('blur', () => flushPartialChord());
-
-    /** 요즘 한글 두벌식 자판에서만 이 부분 모아치기 기능을 쓸 수 있습니다. */
+    /** 요즘 한글 두벌식 자판에서만 이 나눠치기 기능을 쓸 수 있습니다. */
     export function isPartialEnabled() {
         return partialEnabled && ohi_KE === 'Ko' && partialTypes.indexOf(Ko_type) >= 0 &&
                optionAvailable() && !option.turn_off_OHI;
@@ -686,16 +677,13 @@ namespace OHIExtension {
     /** 부분 모아치기 입력을 실제 한글 조합 함수로 넘기고 눌림 상태를 비웁니다. */
     export function flushPartialChord(f?: HTMLInputTarget, e?: KeyboardEvent) {
         // 입력을 시작한 곳을 우선합니다. 옵션을 누르거나 다른 입력창으로 옮겨도 대상이 바뀌지 않습니다.
-        const target = partialTarget || f || document.getElementById('inputText') as HTMLTextAreaElement;
-        const keys = partialPending ? pressed_keys.slice() : [];
-        if (partialPending) {
-            pressed_keys = [];
-            pressing_keys = 0;
-        }
-        partialPending = false;
-        partialTarget = null;
-        partialHeldKeys.clear();
         repeatingPartialKey = null;
+        // 세벌식 모아치기로 모은 글쇠는 나눠치기에서 비우지 않습니다.
+        if (!partialPending) return;
+        const target = moachigi_target || f || document.getElementById('inputText') as HTMLTextAreaElement;
+        const keys = pressed_keys.slice();
+        partialPending = false;
+        clear_moachigi_keys();
         if (!target || !keys.length) return;
 
         for (const key of reorderPartialKeys(keys)) {
@@ -735,14 +723,14 @@ namespace OHIExtension {
     /** 두벌식 부분 모아치기에서 눌린 글쇠를 모읍니다. */
     function handlePartialKeydown(f: HTMLInputTarget, e: KeyboardEvent, key: number) {
         if (!isPartialEnabled()) return false;
-        if (partialTarget && partialTarget !== f) flushPartialChord();
+        if (partialPending && moachigi_target !== f) flushPartialChord();
         if (!partialKind(key)) {
             // 기호나 순아래 글쇠는 먼저 모아 둔 한글을 입력한 뒤 본래 경로에 맡깁니다.
             flushPartialChord();
             return false;
         }
 
-        const physicalKey = partialPhysicalKey(e);
+        const physicalKey = ohi_physical_key(e);
         if (!physicalKey) {
             // 물리 글쇠를 알 수 없으면 모아 둔 입력을 마치고 본체에 맡깁니다.
             flushPartialChord();
@@ -752,7 +740,7 @@ namespace OHIExtension {
             inputPartialKey(f, e, key);
             return true;
         }
-        if (e.repeat || partialHeldKeys.has(physicalKey)) {
+        if (e.repeat || moachigi_held_keys.has(physicalKey)) {
             // 글쇠를 길게 눌렀다면 앞서 모은 글쇠를 먼저 입력하고 반복 입력으로 전환합니다.
             flushPartialChord();
             repeatingPartialKey = physicalKey;
@@ -761,10 +749,7 @@ namespace OHIExtension {
         }
 
         repeatingPartialKey = null;
-        partialTarget = f;
-        partialHeldKeys.add(physicalKey);
-        pressed_keys.push(key);
-        pressing_keys = partialHeldKeys.size;
+        register_moachigi_key(f, physicalKey, key);
         partialPending = true;
         return true;
     }
@@ -772,19 +757,17 @@ namespace OHIExtension {
     /** 실제로 모아 둔 글쇠를 놓았을 때만 눌림 수를 줄입니다. */
     export function tryPartialKeyup(_f: HTMLInputTarget, e: KeyboardEvent) {
         if (!isPartialEnabled()) return false;
-        const physicalKey = partialPhysicalKey(e);
-        if (!physicalKey) {
-            flushPartialChord(undefined, e);
-            return true;
-        }
-        if (repeatingPartialKey === physicalKey) {
+        const physicalKey = ohi_physical_key(e);
+        if (physicalKey && repeatingPartialKey === physicalKey) {
             repeatingPartialKey = null;
             return true;
         }
-        if (!partialHeldKeys.delete(physicalKey)) return true;
-
-        pressing_keys = partialHeldKeys.size;
-        if (!partialHeldKeys.size) flushPartialChord(undefined, e);
+        if (partialPending && release_moachigi_key(physicalKey)) {
+            if (!pressing_keys) flushPartialChord(undefined, e);
+        }
+        else if (moachigi_unknown_keyup(e, physicalKey)) {
+            flushPartialChord(undefined, e);
+        }
         return true;
     }
 

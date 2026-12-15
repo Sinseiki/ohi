@@ -3,6 +3,7 @@ declare var current_layout_info: { KE?: string; type_name?: string; full_name?: 
 declare var Ko_type: string;
 declare var K3_91_layout: number[];
 declare function ohiKeyswap(e: KeyboardEvent, key: number): number;
+declare function ohi_physical_key(e: KeyboardEvent): string;
 declare function tableKey_press(key: number): void;
 declare var ohi_KBD_type: string;
 declare var shift_click: number;
@@ -532,18 +533,20 @@ namespace VirtualTypewriter {
         'CapsLock', ...Array.from('ASDFGHJKL', it => 'Key' + it), 'Semicolon', 'Quote', 'Enter',
         'ShiftLeft', ...Array.from('ZXCVBNM', it => 'Key' + it), 'Comma', 'Period', 'Slash', 'ShiftRight'];
     function keyValue(e: KeyboardEvent) {
-        if (e.code === 'Backspace') return 8;
-        if (e.code === 'Tab') return 9;
-        if (e.code === 'Enter') return 13;
-        if (e.code === 'Space') return 32;
+        if (e.location === 3) return 0; // 오른쪽 숫자판은 쓰지 않습니다.
+        const code = ohi_physical_key(e);
+        if (code === 'Backspace') return 8;
+        if (code === 'Tab') return 9;
+        if (code === 'Enter') return 13;
+        if (code === 'Space') return 32;
 
-        const physical = (e.shiftKey ? ukey : dkey)[codes.indexOf(e.code)] ?? 0;
+        const physical = (e.shiftKey ? ukey : dkey)[codes.indexOf(code)] ?? 0;
 
         // 가상 기계식 타자기이므로 기계식 타자기에서 쓸 수 없는 글쇠값은 무시합니다.
         if(33 <= physical && physical <= 126){
             // 아제르티의 숫자와 기호는 물리적 자리에서 읽습니다.
             if (ohi_KBD_type === 'AZERTY' &&
-                !(/^Key[A-Z]$/.test(e.code) && /^[a-z]$/i.test(e.key))) return physical;
+                !(/^Key[A-Z]$/.test(code) && /^[a-z]$/i.test(e.key))) return physical;
 
             if(e.key.length === 1){
                 const key = e.key.charCodeAt(0);
