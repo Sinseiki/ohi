@@ -468,6 +468,14 @@ var OHIExtension;
     // 본체의 모아치기 상태를 함께 쓰되 나눠치기로 모은 글쇠인지는 따로 기억합니다.
     let partialPending = false;
     let repeatingPartialKey = null;
+    // 영문을 치는 중에도 고른 한글 자판의 입력 설정을 공유할 수 있게 합니다.
+    function getShareOptions() {
+        return {
+            extended: !!extendedEnabled[Ko_type],
+            partial: partialEnabled && partialTypes.indexOf(Ko_type) >= 0
+        };
+    }
+    OHIExtension.getShareOptions = getShareOptions;
     /** 요즘 한글 두벌식 자판에서만 이 나눠치기 기능을 쓸 수 있습니다. */
     function isPartialEnabled() {
         return partialEnabled && ohi_KE === 'Ko' && partialTypes.indexOf(Ko_type) >= 0 &&

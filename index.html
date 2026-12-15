@@ -112,6 +112,11 @@
 		body { margin: 8pt 0; overflow-y: scroll; overflow-x: hidden; }
 		body, input, textarea {	font-family:'segoe ui',tahoma,'맑은 고딕','Malgun Gothic','함초롬돋움','함초롬돋움 LVT','HCR Dotum LVT','Un Jamo Batang Ex','은 자모 바탕 확장';}
 		span.emph { color:black; }
+		.d-flex { display:flex; }
+		.d-grid { display:grid; }
+		.hidden { display:none !important; }
+		.justify-content-flex-end { justify-content: flex-end; }
+
 		div.title { color:tan; font-weight:bold; font-size:18pt; font-family:NanumGothic,나눔고딕;line-height:14pt; padding-bottom:6pt; }
 		div#content { margin:5px auto 0 auto; width:600px; }
 		div#ohi_wrap, textarea { font-size:10pt; }
@@ -228,6 +233,11 @@
 		div#row4 .special div.ue, div#row4 .special div.de  { font-size:12px; /*font-family:consolas,'Courier New','맑은 고딕','Malgun Gothic','함초롬돋움','함초롬돋움 LVT','HCR Dotum LVT','Un Jamo Batang Ex','은 자모 바탕 확장'*/}
 
 		span.menu, kbd.menu { cursor: pointer; background-color:bisque; }
+		#manual kbd[data-selected] { font-weight:bold; text-decoration:underline; }
+		#layout_share_toggle { margin:0.4em 0; transform:translateX(3px); font-size:11px; }
+		#layout_share { margin:0 0 0.6em; grid-template-rows: 21px; grid-template-columns:repeat(5,1fr) 84.8667px; transform:translateX(3px); }
+		#layout_share_url { width:100%; box-sizing:border-box; grid-area:1/1/1/6; }
+		#layout_share_url+button { font-size:11px; }
 
 		div.ref { padding:0.5em 0 0.5em 0; clear:both; }
 		div.ref p { text-indent:-0.7em; padding:0 0 0 1em; margin:3px 0; }
@@ -309,7 +319,7 @@
 					<a><span title="밝은 화면으로 바꾸기" id="theme_toggle">☀</span></a>
 				</div>
 				<div class="menu">
-					<a style="display:inline-block;transform:translateY(-5%)" href="https://pat.im/910" target="_blank">ⓘ</a>
+					<a style="display:inline-block;transform:translateY(-5%)" href="https://github.com/Sinseiki/ohi/blob/master/README.md" target="_blank">ⓘ</a>
 				</div>
 				<div class="menu">
 					<a href="#0" onclick="try{navigator.clipboard.writeText('https://ssgi.kr/ohi');alert('주소가 복사되었습니다.')}catch{alert('이 사이트의 주소는 ssgi.kr/ohi 입니다.')}"><span>SSGI.KR/OHI</span></a>
@@ -386,7 +396,7 @@
 						【주요/응용/연구＋】
 					</a>
 					<div id="more_applied_layouts" class="layout_group_tab">
-						<a class="layout_group_link" onclick="var ml=document.getElementById('more_applied_layouts');ml.style.display='none';getElementById('more_applied_layouts_link').style.display='inline-block'" href="javascript:void(0)">【주요/응용/연구－】</a>
+						<a class="layout_group_link" onclick="var ml=document.getElementById('more_applied_layouts');ml.style.display='none';document.getElementById('more_applied_layouts_link').style.display='inline-block'" href="javascript:void(0)">【주요/응용/연구－】</a>
 						<ul>
 							<li>
 								두벌식 응용 :
@@ -430,7 +440,7 @@
 						【옛 자판 배열＋】
 					</a>
 					<div id="more_old_layouts" class="layout_group_tab">
-						<a class="layout_group_link" onclick="var ml=document.getElementById('more_old_layouts');ml.style.display='none';getElementById('more_old_layouts_link').style.display='inline-block'" href="javascript:void(0)">【옛 자판 배열－】</a>
+						<a class="layout_group_link" onclick="var ml=document.getElementById('more_old_layouts');ml.style.display='none';document.getElementById('more_old_layouts_link').style.display='inline-block'" href="javascript:void(0)">【옛 자판 배열－】</a>
 						<ul>
 							<li>
 								공세벌식 : 
@@ -484,7 +494,7 @@
 						【타자기용 배열＋】
 					</a>
 					<div id="more_typewriter_layouts" class="layout_group_tab">
-						<a class="layout_group_link" onclick="var ml=document.getElementById('more_typewriter_layouts');ml.style.display='none';getElementById('more_typewriter_layouts_link').style.display='inline-block'" href="javascript:void(0)">【타자기용 배열－】</a>
+						<a class="layout_group_link" onclick="var ml=document.getElementById('more_typewriter_layouts');ml.style.display='none';document.getElementById('more_typewriter_layouts_link').style.display='inline-block'" href="javascript:void(0)">【타자기용 배열－】</a>
 						<ul>
 							<li>
 								2벌 전신 : 
@@ -535,6 +545,15 @@
 							</li>
 						</ul>
 					</div>-->
+				</div>
+				<div id="layout_share_wrap">
+					<div class="d-flex justify-content-flex-end">
+						<button type="button" id="layout_share_toggle" aria-controls="layout_share" aria-expanded="false" onclick="toggle_layout_share()">현재 자판 공유</button>
+					</div>
+					<div id="layout_share" class="d-grid hidden">
+						<input type="url" id="layout_share_url" aria-label="공유 주소" readonly onclick="this.select()" />
+						<button type="button" onclick="copy_layout_share_url()">주소 복사</button>
+					</div>
 				</div>
 			</div>
 			<div id="top_options"></div>
@@ -666,7 +685,8 @@
 				<h2>III. 그밖의 정보</h2>
 				<ul>
 					<li>
-						다음 주소로 들어오면, 쿼티(QWERTY)를 기준 글쇠판으로 하여 영문 쿼티 자판과 한국 두벌식 표준 자판(KS X 5002)을 바로 쓸 수 있습니다.<br />
+						글 넣기 또는 검색 탭의 <strong>현재 자판 공유</strong>에서 고른 기준 글쇠판과 영문·한글 자판 및 입력 설정을 바로 불러 쓸 수 있는 주소를 만들고 복사할 수 있습니다.<br />
+						주소의 값을 직접 지정할 수도 있습니다. 다음 주소로 들어오면, 쿼티(QWERTY)를 기준 글쇠판으로 하여 영문 쿼티 자판과 한국 두벌식 표준 자판(KS X 5002)을 바로 쓸 수 있습니다.<br />
 						<a href="https://sinseiki.github.io/ohi/?kbd=qwerty&amp;en=qwerty&amp;ko=2-KSX5002" target="_blank">https://sinseiki.github.io/ohi/?kbd=qwerty&amp;en=qwerty&amp;ko=2-KSX5002</a>
 					</li>
 					<li>
@@ -691,7 +711,7 @@
 			</div>
 
 			<div id="middle_options">
-				<div class="option" id="text_clear_button"><button type="button" onclick="VirtualTypewriter.clearInput(document.getElementById('inputText'), true);">전체 지우기</button></div>
+				<div class="option" id="text_clear_button"><button type="button" onclick="VirtualTypewriter.clearInput(document.getElementById('inputText'), true);">모두 지우기</button></div>
 			</div>
 			<div id="keyboardLayout"></div>
 			<div id="bottom_options"></div>

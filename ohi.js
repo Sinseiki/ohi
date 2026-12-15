@@ -4049,26 +4049,130 @@ function checkCapsLock() {
 
 /**
  * @param {HTMLElement | HTMLInputTarget} text 베낄 글이 든 요소
+ * @param {string} [success_message] 베끼기에 성공했을 때 나타낼 말
+ * @param {string} [failure_message] 베끼기에 실패했을 때 나타낼 말
  */
-function copyToClipboard(text) {
+function copyToClipboard(text, success_message, failure_message) {
+	if(!text) return;
 	if (typeof VirtualTypewriter != 'undefined' && VirtualTypewriter.tryCopy(text)) return;
-	var t;
-	if (typeof text.value == 'undefined') {
-		t = document.createElement("textarea");
+	var t = text;
+	if(typeof text.value=='undefined') {
+		t = document.createElement('textarea');
 		document.body.appendChild(t);
 		t.value = text.innerHTML;
-	} else t = text;
+	}
 
-	t.select();
-	t.setSelectionRange(0, 99999); /* For mobile devices */
-	document.execCommand('copy');
-	if (typeof text.value == 'undefined') document.body.removeChild(t);
+	function select_text() {
+		t.focus();
+		t.select();
+		// 주소 글상자에는 글자 범위를 따로 지정할 수 없음
+		if(t.type!='url' && t.setSelectionRange) t.setSelectionRange(0,t.value.length);
+	}
+	function finish(copied) {
+		if(t!=text) document.body.removeChild(t);
+		alert(copied ? (success_message || '잘 베껴졌습니다.') : (failure_message || '글을 베끼지 못했습니다.'));
+	}
+	// 새 베끼기 기능을 쓸 수 없으면 종전 방식으로 베낌
+	function copy_by_selection() {
+		var copied = false;
+		try {
+			select_text();
+			copied = document.execCommand('copy');
+		} catch(e) {}
+		finish(copied);
+	}
+	try {
+		select_text();
+		if(navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(t.value).then(function() { finish(true); },copy_by_selection);
+			return;
+		}
+	} catch(e) {}
+	copy_by_selection();
+}
+
+// 고른 기준 자판과 한글·영문 자판을 메뉴에 드러냄
+function show_selected_layout_menu() {
+	var manual = document.getElementById('manual');
+	if(!manual || !document.getElementById('more_layouts_wrap')) return;
+	var actions = ["javascript:ohiChange('Ko','"+Ko_type+"')", "javascript:ohiChange('En','"+En_type+"')", "ohiChange_KBD_type('"+ohi_KBD_type+"');inputText_focus()"];
+	var menus = manual.querySelectorAll('kbd[onclick]');
+	for(var i=0; i<menus.length; ++i) {
+		if(actions.indexOf(menus[i].getAttribute('onclick'))>=0 || actions.indexOf('javascript:'+menus[i].getAttribute('onclick'))>=0) menus[i].setAttribute('data-selected','');
+		else menus[i].removeAttribute('data-selected');
+	}
+	var panel = document.getElementById('layout_share');
+	if(panel && !panel.hidden) update_layout_share_url();
+}
+
+// 고른 한글 자판이 접힌 갈래에 있으면 그 갈래를 펼침
+function open_selected_layout_menu() {
+	if(!document.getElementById('more_layouts_wrap')) return;
+	var groups = document.querySelectorAll('#more_layouts_wrap .layout_group_tab');
+	var action = "javascript:ohiChange('Ko','"+Ko_type+"')";
+	for(var i=0; i<groups.length; ++i) {
+		var link = document.getElementById(groups[i].id+'_link');
+		if(link && link.style.display!='none' && groups[i].querySelector('kbd[onclick="'+action+'"], kbd[onclick="'+action.replace(/^javascript:/,'')+'"]')) link.click();
+	}
+}
+
+// 고른 자판을 바로 불러 쓸 수 있는 주소를 만듦
+function update_layout_share_url() {
+	var field = document.getElementById('layout_share_url');
+	if(!field) return;
+	// var url = new URL(location.href);
+	var url = new URL('https://ssgi.kr/ohi/');
+	url.search = '';
+	url.hash = '';
+	url.searchParams.set('kbd',ohi_KBD_type);
+	url.searchParams.set('en',En_type);
+	url.searchParams.set('ko',Ko_type);
+	// 처음 값과 다른 입력 설정만 주소에 넣음
+	if(option.force_normal_typing) url.searchParams.set('nt',1);
+	if(option.enable_double_final_ext) url.searchParams.set('df_ext',1);
+	if(!option.enable_sign_ext) url.searchParams.set('sign_ext',0);
+	if(option.enable_old_hangeul_input) url.searchParams.set('y',1);
+	if(!option.use_hangeul_compatibility_jamo_when_entering_old_hangeul) url.searchParams.set('hcj',0);
+	if(!option.enable_Sin3_diphthong_key) url.searchParams.set('diph',0);
+	if(option.phonemic_writing) url.searchParams.set('pw',1);
+	if(option.abbreviation) url.searchParams.set('abbr',1);
+	if(!option.convenience_combination) url.searchParams.set('cc',0);
+	if(option.sunalae) url.searchParams.set('sun',1);
+	if(option.square_layout) url.searchParams.set('sq',1);
+	if(option.only_NFD_hangeul_encoding) url.searchParams.set('nfd',1);
+	if(option.enable_Sin3_adding_cheos_with_shift_key) url.searchParams.set('shift_initial',1);
+	if(!option.phonemic_writing_in_single_phoneme) url.searchParams.set('pw_single',0);
+	if(option.phonemic_writing_in_halfwidth_letter) url.searchParams.set('pw_half',1);
+	if(!option.phonemic_writing_initial_ieung_ellipsis) url.searchParams.set('pw_no_ieung',0);
+	if(option.phonemic_writing_adding_space_every_syllable_end) url.searchParams.set('pw_space',1);
+	if(option.phonemic_writing_directly) url.searchParams.set('pw_direct',1);
+	if(!option.phonemic_writing_NFD_ggeut_to_cheos) url.searchParams.set('pw_final_to_initial',0);
+	if(typeof OHIExtension != 'undefined') {
+		var ext = OHIExtension.getShareOptions();
+		if(ext.extended) url.searchParams.set('ext',1);
+		if(ext.partial) url.searchParams.set('partial',1);
+	}
+	if(field.value!=url.href) field.value = url.href;
+}
+
+function toggle_layout_share() {
+	var panel = document.getElementById('layout_share');
+	if(!panel) return;
+	panel.classList.toggle('hidden');
+	document.getElementById('layout_share_toggle').setAttribute('aria-expanded',!panel.hidden);
+	if(!panel.hidden) update_layout_share_url();
+}
+
+function copy_layout_share_url() {
+	update_layout_share_url();
+	copyToClipboard(document.getElementById('layout_share_url'),'복사되었습니다.','주소를 복사하지 못했습니다. 선택된 주소를 직접 복사하세요.');
 }
 
 
 // 현재 자판을 바탕으로 입력기를 마련하고 보람줄을 갱신합니다. 처음 보람줄을 붙일 때 글쇠 일거리 다루개도 등록합니다.
 function ohiStart() {
 	if(!document.body || ohi_initialization_state!=1 && ohi_initialization_state!=2) return;
+	show_selected_layout_menu();
 	// 입력 기능이나 자판을 다시 마련하기 전에 모아 둔 글쇠를 마무리함
 	flush_moachigi_input();
 	var i;
@@ -4462,6 +4566,7 @@ function ohiChange(KE, type_name) {
 	if(layout_info != prev_layout_info) {
 		if(typeof VirtualTypewriter != 'undefined') VirtualTypewriter.finishChange();
 		ohiStart();
+		if(KE=='Ko' && ohi_initialization_state==1) open_selected_layout_menu();
 		show_keyboard_layout(KE=='En' ? En_type : Ko_type);
 	}
 }
@@ -5103,7 +5208,7 @@ function inputText_rows(r) { // 글상자(textarea)의 줄 수를 바꿈
 
 // 주소의 물음표 뒤에 지정된 항목들을 읽어 자판 및 입력 설정을 바꿉니다. TF는 설정을 켜고 끄는 데 쓰는 값입니다.
 function url_query() {
-	var field, value, TF;
+	var field, value, TF, extended, partial;
 	var address = unescape(location.href);
 	var fields = (address.slice(address.indexOf('?')+1,address.length)).split('&');
 	for(var i=0; i<fields.length; ++i){
@@ -5165,12 +5270,33 @@ function url_query() {
 		else if(field=='sun' || field=='sunalae') { // 두벌식 자판 순아래 조합
 			option.sunalae = TF;
 		}
+		else if(field=='nfd') option.only_NFD_hangeul_encoding = TF;
+		else if(field=='shift_initial') option.enable_Sin3_adding_cheos_with_shift_key = TF;
+		else if(field=='pw_single') option.phonemic_writing_in_single_phoneme = TF;
+		else if(field=='pw_half') option.phonemic_writing_in_halfwidth_letter = TF;
+		else if(field=='pw_no_ieung') option.phonemic_writing_initial_ieung_ellipsis = TF;
+		else if(field=='pw_space') option.phonemic_writing_adding_space_every_syllable_end = TF;
+		else if(field=='pw_direct') option.phonemic_writing_directly = TF;
+		else if(field=='pw_final_to_initial') option.phonemic_writing_NFD_ggeut_to_cheos = TF;
+		else if(field=='ext') extended = TF; // 부가기능 순아래
+		else if(field=='partial') partial = TF; // 나눠치기
 		else if(field == 'row') { // 글상자(textarea)의 줄 수
 			setTimeout(function(){inputText_rows(value);},250);
 		}
 		else if(field == 'sq') { // 가지런한 배열표로 나타내기
 			option.square_layout = TF;
 		}
+	}
+	// 추가 기능은 본체의 자판과 입력 설정을 먼저 읽고 나서 켜거나 끔
+	if(extended!==undefined || partial!==undefined) {
+		var apply_extension_options = function() {
+			if(typeof OHIExtension == 'undefined') return;
+			if(extended!==undefined) OHIExtension.setEnabled(!!extended);
+			if(partial!==undefined) OHIExtension.setPartialEnabled(!!partial);
+		};
+		if(typeof OHIExtension != 'undefined') apply_extension_options();
+		else if(document.readyState=='loading' && document.addEventListener)
+			document.addEventListener('DOMContentLoaded',apply_extension_options);
 	}
 }
 
@@ -5574,6 +5700,22 @@ if('ab'.substr(-1) != 'b') {
 ohi_code_tables();
 browser_detect();
 
+function init_layout_menu() {
+	// 주소에서 읽어 들인 입력 설정을 선택 상자에도 나타냄
+	var inputs = document.querySelectorAll('#top_options input.checkbox, #middle_options input.checkbox, #bottom_options input.checkbox');
+	for(var i=0; i<inputs.length; ++i) {
+		if(typeof option[inputs[i].name]!='undefined') inputs[i].checked = !!option[inputs[i].name];
+	}
+	show_selected_layout_menu();
+	open_selected_layout_menu();
+	// 입력 설정을 바꾸고 나면 펼쳐 둔 공유 주소도 바꿈
+	if(document.getElementById('layout_share') && document.addEventListener)
+		document.addEventListener('change',function(e) {
+			var panel = document.getElementById('layout_share');
+			if(panel && !panel.hidden && e.target.type=='checkbox') update_layout_share_url();
+		});
+}
+
 // 글상자를 벗어나거나 마우스로 글을 넣을 자리를 바꾸기 전에 모아 둔 글쇠를 마무리함
 if(document.addEventListener) {
 	document.addEventListener('focusout',function(e) {
@@ -5613,6 +5755,7 @@ function ohiInitialize() {
 		if(rows) rows.style.display='none';
 		console.error(e);
 	}
+	if(ohi_initialization_state==1) init_layout_menu();
 }
 
 if(document.readyState == 'loading')
