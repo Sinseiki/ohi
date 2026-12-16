@@ -4102,7 +4102,7 @@ function show_selected_layout_menu() {
 		else menus[i].removeAttribute('data-selected');
 	}
 	var panel = document.getElementById('layout_share');
-	if(panel && !panel.hidden) update_layout_share_url();
+	if(panel && !panel.classList.contains('hidden')) update_layout_share_url();
 }
 
 // 고른 한글 자판이 접힌 갈래에 있으면 그 갈래를 펼침
@@ -4158,9 +4158,9 @@ function update_layout_share_url() {
 function toggle_layout_share() {
 	var panel = document.getElementById('layout_share');
 	if(!panel) return;
-	panel.classList.toggle('hidden');
-	document.getElementById('layout_share_toggle').setAttribute('aria-expanded',!panel.hidden);
-	if(!panel.hidden) update_layout_share_url();
+	var hidden = panel.classList.toggle('hidden');
+	document.getElementById('layout_share_toggle').setAttribute('aria-expanded',!hidden);
+	if(!hidden) update_layout_share_url();
 }
 
 function copy_layout_share_url() {
@@ -5712,7 +5712,7 @@ function init_layout_menu() {
 	if(document.getElementById('layout_share') && document.addEventListener)
 		document.addEventListener('change',function(e) {
 			var panel = document.getElementById('layout_share');
-			if(panel && !panel.hidden && e.target.type=='checkbox') update_layout_share_url();
+			if(panel && !panel.classList.contains('hidden') && e.target.type=='checkbox') update_layout_share_url();
 		});
 }
 
