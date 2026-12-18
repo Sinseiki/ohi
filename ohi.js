@@ -690,7 +690,7 @@ function ohiInput(f,m,c) {
 		s.text=(m=='0,0,0,0,0,0,0,0,0'||c&&t.length>1?'':t.substr(0,t.length))+String.fromCharCode(c);
 		if(!c || !m || s.moveStart('character',-1)) s.select();
 	}
-	// 요즘 누리보기에서는 m이 참이거나 부호값이 32보다 작으면 넣은 글을 선택해 둡니다.
+	// 요즘 웹 누비개에서는 m이 참이거나 부호값이 32보다 작으면 넣은 글을 선택해 둡니다.
 	// 그 밖에는 넣은 글 뒤로 가리키개를 옮깁니다.
 	else if(f.selectionEnd+1) {
 		// 선택된 한 글자를 새 글로 덮을지, 뒤에 이어 넣을지를 m에 따라 가릅니다. 0이 아홉 개 든 배열을 문자열과 느슨하게 맞대어 보는 부분에 유의합니다.
@@ -3034,10 +3034,10 @@ function show_NCR_text(op) { // 문자를 유니코드 부호값과 맞대어 �
 		else opts.style.display = 'none';
 
 		opt = document.getElementById('converting_option_NCR_text');
-		if(!opt) opt = appendChild(opts,'div','option','converting_option_NCR_text','<input name="NCR_text" class="checkbox" onclick="show_NCR_text(this.checked);inputText_focus()" type="checkbox"' + (converting_option.show_NCR_text ? ' checked="checked"' : '') + '><label title="&apos;한글&apos;을 &amp;#xD55C;&amp;#xAE00; 꼴로 나타내기">HTML 문자 참조</label>');
+		if(!opt) opt = appendChild(opts,'div','option','converting_option_NCR_text','<input name="NCR_text" class="checkbox" onclick="show_NCR_text(this.checked);inputText_focus()" type="checkbox"' + (converting_option.show_NCR_text ? ' checked="checked"' : '') + '><label '+ohi_ui_title('ncrExampleTip','&apos;한글&apos;을 &amp;#xD55C;&amp;#xAE00; 꼴로 나타내기')+'>'+ohi_ui_translate('html','htmlCharacterReferences','HTML 문자 참조')+'</label>');
 
 		opt = document.getElementById('converting_option_convert_only_NFD_hangeul_encoding_in_NCR_text');
-		if(!opt) opt = appendChild(opts,'div','option','converting_option_convert_only_NFD_hangeul_encoding_in_NCR_text','<input name="convert_only_NFD_hangeul_encoding_in_NCR_text" class="checkbox" onclick="converting_option.convert_only_NFD_hangeul_encoding_in_NCR_text=this.checked;show_NCR_text();inputText_focus()" type="checkbox"' + (converting_option.convert_only_NFD_hangeul_encoding_in_NCR_text ? ' checked="checked"' : '') + '><label title="완성형으로 나타낼 수 있는 한글은 바꾸지 않기">첫가끝 조합형만 바꾸기</label>');
+		if(!opt) opt = appendChild(opts,'div','option','converting_option_convert_only_NFD_hangeul_encoding_in_NCR_text','<input name="convert_only_NFD_hangeul_encoding_in_NCR_text" class="checkbox" onclick="converting_option.convert_only_NFD_hangeul_encoding_in_NCR_text=this.checked;show_NCR_text();inputText_focus()" type="checkbox"' + (converting_option.convert_only_NFD_hangeul_encoding_in_NCR_text ? ' checked="checked"' : '') + '><label '+ohi_ui_title('ncrKeepPrecomposedTip','완성형으로 나타낼 수 있는 한글은 바꾸지 않기')+'>'+ohi_ui_translate('html','ncrDecomposedOnly','첫가끝 조합형만 바꾸기')+'</label>');
 		if(t && converting_option.NCR_text) {
 			t.style.display='inline-block';
 			opt.style.display='inline-block';
@@ -3049,7 +3049,7 @@ function show_NCR_text(op) { // 문자를 유니코드 부호값과 맞대어 �
 
 		opt = document.getElementById('NCR_text_copy_button');
 		if(!opt) {
-			opt = appendChild(opts,'div','option','NCR_text_copy_button','<button onclick="copyToClipboard(document.getElementById(\'NCR_text\'))">베끼기</button>');
+			opt = appendChild(opts,'div','option','NCR_text_copy_button','<button onclick="copyToClipboard(document.getElementById(\'NCR_text\'))">'+ohi_ui_translate('html','copy','베끼기')+'</button>');
 			opt.style.cssFloat = 'right';
 		}
 		if(converting_option.NCR_text) opt.style.display='inline-block';
@@ -3096,27 +3096,27 @@ function show_direct_typing_text(op) { // 쿼티 글쇠 배열 기준으로 문�
 
 		opt = document.getElementById('converting_option_direct_typing_text');
 		if(!opt) {
-			opt = appendChild(opts,'div','option','converting_option_direct_typing_text','<input name="direct_typing_text" class="checkbox" onclick="show_direct_typing_text(this.checked);inputText_focus()" type="checkbox"' + (converting_option.direct_typing_text ? ' checked="checked"' : '') + '><label title="글에 들어간 문자열을 쿼티 배열 기준 글쇠값들로 바꾸기 ">문자열→글쇠값</label>');
+			opt = appendChild(opts,'div','option','converting_option_direct_typing_text','<input name="direct_typing_text" class="checkbox" onclick="show_direct_typing_text(this.checked);inputText_focus()" type="checkbox"' + (converting_option.direct_typing_text ? ' checked="checked"' : '') + '><label '+ohi_ui_title('directTextToKeysTip','글에 들어간 문자열을 쿼티 배열 기준 글쇠값들로 바꾸기 ')+'>'+ohi_ui_translate('html','directTextToKeys','문자열→글쇠값')+'</label>');
 			opt.style.display='inline-block';
 		}
 
 		opt = document.getElementById('converting_option_extended_hangeul_layout_reflection');
-		if(!opt) opt = appendChild(opts,'div','option','converting_option_extended_hangeul_layout_reflection','<input name="extended_hangeul_layout" class="checkbox" onclick="converting_option.extended_hangeul_layout_reflection=this.checked;show_keyboard_layout();inputText_focus()" type="checkbox"' + (converting_option.combination_table_reflection_priority ? ' checked="checked"' : '') + '><label title="한글 확장 배열 반영하기">한글 확장 배열</label>');
+		if(!opt) opt = appendChild(opts,'div','option','converting_option_extended_hangeul_layout_reflection','<input name="extended_hangeul_layout" class="checkbox" onclick="converting_option.extended_hangeul_layout_reflection=this.checked;show_keyboard_layout();inputText_focus()" type="checkbox"' + (converting_option.combination_table_reflection_priority ? ' checked="checked"' : '') + '><label '+ohi_ui_title('directExtendedLayoutTip','한글 확장 배열 반영하기')+'>'+ohi_ui_translate('html','directExtendedLayout','한글 확장 배열')+'</label>');
 		if(converting_option.direct_typing_text && mainlayout.indexOf(-1)>=0) opt.style.display='inline-block';
 		else opt.style.display='none';	
 
 		opt = document.getElementById('converting_option_combination_table_reflection');
-		if(!opt) opt = appendChild(opts,'div','option','converting_option_combination_table_reflection','<input name="combination_table_reflection" class="checkbox" onclick="converting_option.combination_table_reflection=this.checked;show_keyboard_layout();inputText_focus()" type="checkbox"' + (converting_option.combination_table_reflection ? ' checked="checked"' : '') + '><label title="낱자 조합 규칙 반영하기">낱자 조합</label>');
+		if(!opt) opt = appendChild(opts,'div','option','converting_option_combination_table_reflection','<input name="combination_table_reflection" class="checkbox" onclick="converting_option.combination_table_reflection=this.checked;show_keyboard_layout();inputText_focus()" type="checkbox"' + (converting_option.combination_table_reflection ? ' checked="checked"' : '') + '><label '+ohi_ui_title('directCombinationRulesTip','낱자 조합 규칙 반영하기')+'>'+ohi_ui_translate('html','directCombinationRules','낱자 조합')+'</label>');
 		if(converting_option.direct_typing_text) opt.style.display='inline-block';
 		else opt.style.display='none';
 
 		opt = document.getElementById('converting_option_combination_table_reflection_priority');
-		if(!opt) opt = appendChild(opts,'div','option','converting_option_combination_table_reflection_priority','<input name="combination_table_reflection_priority" class="checkbox" onclick="converting_option.combination_table_reflection_priority=this.checked;show_keyboard_layout();inputText_focus()" type="checkbox"' + (converting_option.combination_table_reflection_priority ? ' checked="checked"' : '') + '><label title="자판 배열에 따로 있는 겹낱자에까지 낱자 조합 규칙을 우선 반영하기">낱자 조합 우선</label>');
+		if(!opt) opt = appendChild(opts,'div','option','converting_option_combination_table_reflection_priority','<input name="combination_table_reflection_priority" class="checkbox" onclick="converting_option.combination_table_reflection_priority=this.checked;show_keyboard_layout();inputText_focus()" type="checkbox"' + (converting_option.combination_table_reflection_priority ? ' checked="checked"' : '') + '><label '+ohi_ui_title('preferCombinationsTip','자판 배열에 따로 있는 겹낱자에까지 낱자 조합 규칙을 우선 반영하기')+'>'+ohi_ui_translate('html','directPreferCombinations','낱자 조합 우선')+'</label>');
 		if(converting_option.direct_typing_text && converting_option.combination_table_reflection) opt.style.display='inline-block';
 		else opt.style.display='none';
 
 		opt = document.getElementById('converting_option_combination_table_reflection_ggeut_ss_exception');
-		if(!opt) opt = appendChild(opts,'div','option','converting_option_combination_table_reflection_ggeut_ss_exception','<input name="combination_table_reflection_priority" class="checkbox" onclick="converting_option.combination_table_reflection_ggeut_ss_exception=this.checked;show_keyboard_layout();inputText_focus()" type="checkbox"' + (converting_option.combination_table_reflection_ggeut_ss_exception ? ' checked="checked"' : '') + '><label title="받침 ㅆ이 아랫글 자리에 따로 있으면 조합하여 넣은 것으로 셈하지 않음">받침 ㅆ 예외</label>');
+		if(!opt) opt = appendChild(opts,'div','option','converting_option_combination_table_reflection_ggeut_ss_exception','<input name="combination_table_reflection_priority" class="checkbox" onclick="converting_option.combination_table_reflection_ggeut_ss_exception=this.checked;show_keyboard_layout();inputText_focus()" type="checkbox"' + (converting_option.combination_table_reflection_ggeut_ss_exception ? ' checked="checked"' : '') + '><label '+ohi_ui_title('directFinalExceptionTip','받침 ㅆ이 아랫글 자리에 따로 있으면 조합하여 넣은 것으로 셈하지 않음')+'>'+ohi_ui_translate('html','directFinalException','받침 ㅆ 예외')+'</label>');
 
 		if(converting_option.direct_typing_text && converting_option.combination_table_reflection && converting_option.combination_table_reflection_priority
 		 && mainlayout.indexOf(0x11BB)>=0 && !with_shift_key(mainlayout.indexOf(0x11BB)+33)) opt.style.display='inline-block';
@@ -3124,7 +3124,7 @@ function show_direct_typing_text(op) { // 쿼티 글쇠 배열 기준으로 문�
 
 		opt = document.getElementById('direct_typing_text_copy_button');
 		if(!opt) {
-			opt = appendChild(opts,'div','option','direct_typing_text_copy_button','<button onclick="copyToClipboard(document.getElementById(\'direct_typing_text\'))">베끼기</button>');
+			opt = appendChild(opts,'div','option','direct_typing_text_copy_button','<button onclick="copyToClipboard(document.getElementById(\'direct_typing_text\'))">'+ohi_ui_translate('html','copy','베끼기')+'</button>');
 			opt.style.cssFloat = 'right';
 		}
 		if(converting_option.direct_typing_text) opt.style.display='inline-block';
@@ -3178,13 +3178,13 @@ function show_reverse_direct_typing_text(op) { // 쿼티 글쇠 배열 기준으
 
 		opt = document.getElementById('converting_option_reverse_direct_typing_text');
 		if(!opt) {
-			opt = appendChild(opts,'div','option','converting_option_reverse_direct_typing_text','<input name="reverse_direct_typing_text" class="checkbox" onclick="show_reverse_direct_typing_text(this.checked);inputText_focus()" type="checkbox"' + (converting_option.direct_typing_text ? ' checked="checked"' : '') + '><label title="쿼티 배열 기준 글쇠값들을 문자열로 바꾸기 ">글쇠값→문자열</label>');
+			opt = appendChild(opts,'div','option','converting_option_reverse_direct_typing_text','<input name="reverse_direct_typing_text" class="checkbox" onclick="show_reverse_direct_typing_text(this.checked);inputText_focus()" type="checkbox"' + (converting_option.direct_typing_text ? ' checked="checked"' : '') + '><label '+ohi_ui_title('directKeysToTextTip','쿼티 배열 기준 글쇠값들을 문자열로 바꾸기 ')+'>'+ohi_ui_translate('html','directKeysToText','글쇠값→문자열')+'</label>');
 			opt.style.display='inline-block';
 		}
 
 		opt = document.getElementById('reverse_direct_typing_text_copy_button');
 		if(!opt) {
-			opt = appendChild(opts,'div','option','reverse_direct_typing_text_copy_button','<button onclick="copyToClipboard(document.getElementById(\'reverse_direct_typing_text\'))">베끼기</button>');
+			opt = appendChild(opts,'div','option','reverse_direct_typing_text_copy_button','<button onclick="copyToClipboard(document.getElementById(\'reverse_direct_typing_text\'))">'+ohi_ui_translate('html','copy','베끼기')+'</button>');
 			opt.style.cssFloat = 'right';
 		}
 		if(converting_option.reverse_direct_typing_text) opt.style.display='inline-block';
@@ -3192,7 +3192,7 @@ function show_reverse_direct_typing_text(op) { // 쿼티 글쇠 배열 기준으
 
 		opt = document.getElementById('reverse_direct_typing_text_conversion_button');
 		if(!opt) {
-			opt = appendChild(opts,'div','option','reverse_direct_typing_text_conversion_button','<button onclick="show_reverse_direct_typing_text();">바꾸기</button>');
+			opt = appendChild(opts,'div','option','reverse_direct_typing_text_conversion_button','<button onclick="show_reverse_direct_typing_text();">'+ohi_ui_translate('html','convert','바꾸기')+'</button>');
 			opt.style.cssFloat = 'right';
 		}
 		if(converting_option.reverse_direct_typing_text) opt.style.display='inline-block';
@@ -3527,7 +3527,7 @@ function add_option(opts, opt_name, footer) {
 	return opt;
 }
 
-// 현재 자판과 설정에 따라 누리보기에서 보일 선택 항목을 마련하고 보이거나 감춥니다.
+// 현재 자판과 설정에 따라 웹 누비개에서 보일 선택 항목을 마련하고 보이거나 감춥니다.
 function show_options() {
 	var virtual_typewriter = typeof VirtualTypewriter != 'undefined' && VirtualTypewriter.isEnabled();
 	var i;
@@ -3542,49 +3542,49 @@ function show_options() {
 	}
 	
 	if(opts && !virtual_typewriter) {
-		if(ohi_menu_num && ohi_menu_num<3) opts.style.display = 'block';
+		if(ohi_menu_num && ohi_menu_num<3) opts.style.display = 'flex';
 		else opts.style.display = 'none';
 
 		opt_name = 'only_NFD_hangeul_encoding';
-		ft = 'show_options();inputText_focus()"><label title="한글을 모두 첫가끝 조합형으로 넣기">첫가끝 조합</label>';
+		ft = 'show_options();inputText_focus()"><label '+ohi_ui_title('nfdInputTip','한글을 모두 첫가끝 조합형으로 넣기')+'>'+ohi_ui_translate('html','nfdInput','첫가끝 조합')+'</label>';
 		add_option(opts, opt_name, ft);
 
 		opt_name = 'phonemic_writing';
-		ft = 'complete_hangeul_syllable();ohiChange_enable_phonemic_writing();inputText_focus()"><label title="한글을 낱자 단위로 풀어서 넣기">풀어쓰기</label>';
+		ft = 'complete_hangeul_syllable();ohiChange_enable_phonemic_writing();inputText_focus()"><label '+ohi_ui_title('phonemicTip','한글을 낱자 단위로 풀어서 넣기')+'>'+ohi_ui_translate('html','phonemic','풀어쓰기')+'</label>';
 		add_option(opts, opt_name, ft);
 
 		opt_name = 'phonemic_writing_in_halfwidth_letter';
-		ft = 'inputText_focus()"><label title="한글을 반각 낱자로 넣기">반각</label>';
+		ft = 'inputText_focus()"><label '+ohi_ui_title('phonemicHalfwidthTip','한글을 반각 낱자로 넣기')+'>'+ohi_ui_translate('html','phonemicHalfwidth','반각')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(is_phonemic_writing_input() && !is_old_hangeul_input() && !option.only_NFD_hangeul_encoding) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'phonemic_writing_directly';
-		ft = 'show_options();inputText_focus()"><label title="낱자를 조합하지 않고 바로 넣기">바로 풀기</label>';
+		ft = 'show_options();inputText_focus()"><label '+ohi_ui_title('phonemicDirectTip','낱자를 조합하지 않고 바로 넣기')+'>'+ohi_ui_translate('html','phonemicDirect','바로 풀기')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(is_phonemic_writing_input() && !is_old_hangeul_input() && !option.only_NFD_hangeul_encoding) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'phonemic_writing_adding_space_every_syllable_end';
-		ft = 'inputText_focus()"><label title="낱내자(음절자) 사이에 빈칸 넣기">낱내 띄기</label>';
+		ft = 'inputText_focus()"><label '+ohi_ui_title('phonemicSpaceTip','낱내자(음절자) 사이에 빈칸 넣기')+'>'+ohi_ui_translate('html','phonemicSpace','낱내 띄기')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(is_phonemic_writing_input() && (!option.phonemic_writing_directly || option.only_NFD_hangeul_encoding)) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'phonemic_writing_in_single_phoneme';
-		ft = 'show_options();inputText_focus()"><label title="모든 겹낱자를 풀어서 홑낱자로 나타내기">겹낱자 풀기</label>';
+		ft = 'show_options();inputText_focus()"><label '+ohi_ui_title('phonemicSplitTip','모든 겹낱자를 풀어서 홑낱자로 나타내기')+'>'+ohi_ui_translate('html','phonemicSplit','겹낱자 풀기')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(is_phonemic_writing_input() && /*(!is_old_hangeul_input() || option.only_NFD_hangeul_encoding) &&*/ (!option.phonemic_writing_directly || option.only_NFD_hangeul_encoding)) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'phonemic_writing_NFD_ggeut_to_cheos';
-		ft = 'show_options();inputText_focus()"><label title="끝소리를 첫소리로 바꾸어 넣기">끝→첫</label>';
+		ft = 'show_options();inputText_focus()"><label '+ohi_ui_title('phonemicFinalToInitialTip','끝소리를 첫소리로 바꾸어 넣기')+'>'+ohi_ui_translate('html','phonemicFinalToInitial','끝→첫')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(is_phonemic_writing_input() && option.only_NFD_hangeul_encoding && option.phonemic_writing_in_single_phoneme) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'phonemic_writing_initial_ieung_ellipsis';
-		ft = 'inputText_focus()"><label title="첫소리 ㅇ(이응) 빼기">첫ㅇ 빼기</label>';
+		ft = 'inputText_focus()"><label '+ohi_ui_title('phonemicOmitIeungTip','첫소리 ㅇ(이응) 빼기')+'>'+ohi_ui_translate('html','phonemicOmitIeung','첫ㅇ 빼기')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(is_phonemic_writing_input() && (!option.phonemic_writing_directly || option.only_NFD_hangeul_encoding)) opt.style.display = 'block';
 		else opt.style.display = 'none';
@@ -3593,11 +3593,11 @@ function show_options() {
 	opts = document.getElementById('middle_options');
 
 	if(opts) {
-		opts.style.display = 'block';
+		opts.style.display = 'flex';
 
 		opt = document.getElementById('text_copy_button');
 		if(!opt) {
-			opt = appendChild(opts,'div','option','text_copy_button','<button onclick="copyToClipboard(document.getElementById(\'inputText\'))">글 베끼기</button>');
+			opt = appendChild(opts,'div','option','text_copy_button','<button onclick="copyToClipboard(document.getElementById(\'inputText\'))">'+ohi_ui_translate('html','copyText','글 베끼기')+'</button>');
 			//opt.style.marginLeft = '7px';
 		}
 
@@ -3605,13 +3605,13 @@ function show_options() {
 
 	if(opts && !virtual_typewriter) {
 		opt_name = 'turn_off_OHI';
-		ft = 'ohiStart();inputText_focus()"><label title="온라인 한글 입력기의 입력 기능 끄기">OHI 끄기</label>';
+		ft = 'ohiStart();inputText_focus()"><label '+ohi_ui_title('disableOhiTip','온라인 한글 입력기의 입력 기능 끄기')+'>'+ohi_ui_translate('html','disableOhi','OHI 끄기')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(ohi_menu_num && ohi_menu_num<3) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'sunalae';
-		ft = 'if(window.OHIExtension) OHIExtension.onSunalaeToggle();show_keyboard_layout();inputText_focus()"><label title="두벌식 자판으로 홀소리 글쇠를 거듭 눌러 겹닿소리(된소리) 넣기">거듭 순아래 <a href="https://sites.google.com/site/tinyduckn/dubeolsig-sun-alae" target="_blank">ⓘ</a></label>';
+		ft = 'if(window.OHIExtension) OHIExtension.onSunalaeToggle();show_keyboard_layout();inputText_focus()"><label '+ohi_ui_title('sunalaeTip','두벌식 자판으로 홀소리 글쇠를 거듭 눌러 겹닿소리(된소리) 넣기')+'>'+ohi_ui_translate('html','sunalaeOption','거듭 순아래')+' <a href="https://sites.google.com/site/tinyduckn/dubeolsig-sun-alae" target="_blank">ⓘ</a></label>';
 		opt = add_option(opts, opt_name, ft);
 		if(!is_old_hangeul_input() && !is_phonemic_writing_input() && !is_galmadeuli_input() && type_name.substr(0,2)=='2-' && type_name.substr(0,5)!='2-sun') opt.style.display = 'block';
 		else opt.style.display = 'none';
@@ -3620,49 +3620,49 @@ function show_options() {
 		if(typeof OHIExtension != 'undefined') OHIExtension.renderOptions(opts);
 
 		opt_name = 'enable_sign_ext';
-		ft = 'show_keyboard_layout();inputText_focus()"><label title="기호 확장 배열">기호 확장</label>';
+		ft = 'show_keyboard_layout();inputText_focus()"><label '+ohi_ui_title('signExtensionTip','기호 확장 배열')+'>'+ohi_ui_translate('html','signExtension','기호 확장')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(KE=='Ko' && (typeof current_layout_info.extended_sign_layout != 'undefined' && current_layout_info.extended_sign_layout) && Ko_type!='Sin3-2015') opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'enable_old_hangeul_input';
-		ft = 'ohiChange_enable_old_hangeul_input();ohiStart();inputText_focus()"><label title="옛한글 넣기">옛한글</label>';
+		ft = 'ohiChange_enable_old_hangeul_input();ohiStart();inputText_focus()"><label '+ohi_ui_title('oldHangulTip','옛한글 넣기')+'>'+ohi_ui_translate('html','oldHangul','옛한글')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(typeof current_layout_info.old_hangeul_layout_type_name != 'undefined' && !(Ko_type.substr(0,2)=='2-' && option.sunalae) && !(typeof OHIExtension != 'undefined' && (OHIExtension.isEnabled() || OHIExtension.isPartialEnabled()))) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'enable_Sin3_diphthong_key';
-		ft = 'show_keyboard_layout();inputText_focus()"><label title="오른손 쪽에서 ㅗ,ㅜ,ㅡ,ㆍ 넣기">오른쪽 홀소리</label>';
+		ft = 'show_keyboard_layout();inputText_focus()"><label '+ohi_ui_title('rightVowelsTip','오른손 쪽에서 ㅗ,ㅜ,ㅡ,ㆍ 넣기')+'>'+ohi_ui_translate('html','rightVowels','오른쪽 홀소리')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(type_name.substr(0,5)=='Sin3-' && is_old_hangeul_input()) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'enable_Sin3_adding_cheos_with_shift_key';
-		ft = 'inputText_focus()"><label title="오른쪽 홀소리 자리에서 윗글쇠 눌러 첫소리 넣기">윗글 첫소리</label>';
+		ft = 'inputText_focus()"><label '+ohi_ui_title('shiftedInitialsTip','오른쪽 홀소리 자리에서 윗글쇠 눌러 첫소리 넣기')+'>'+ohi_ui_translate('html','shiftedInitials','윗글 첫소리')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(type_name.substr(0,5)=='Sin3-' && is_old_hangeul_input()) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'use_hangeul_compatibility_jamo_when_entering_old_hangeul';
-		ft = 'show_keyboard_layout();inputText_focus()"><label title="낱자를 호환 자모로 넣기">호환 자모</label>';
+		ft = 'show_keyboard_layout();inputText_focus()"><label '+ohi_ui_title('compatibleJamoTip','낱자를 호환 자모로 넣기')+'>'+ohi_ui_translate('html','compatibleJamo','호환 자모')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(is_old_hangeul_input() && !option.only_NFD_hangeul_encoding) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'abbreviation';
-		ft = 'inputText_focus()"><label title="이어치기 방식으로 쓰는 줄여넣기">줄임말 조합</label>';
+		ft = 'inputText_focus()"><label '+ohi_ui_title('abbreviationsTip','이어치기 방식으로 쓰는 줄여넣기')+'>'+ohi_ui_translate('html','abbreviations','줄임말 조합')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(Ko_type.substr(0,3)!='3m-' && typeof current_layout_info.ieochigi_hangeul_abbreviation_table != 'undefined' && !is_old_hangeul_input()) opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'force_normal_typing';
-		ft = 'show_keyboard_layout();inputText_focus()"><label title="한 글쇠씩 이어서 넣는 방식으로 모아치기 자판 쓰기">이어치기</label>';
+		ft = 'show_keyboard_layout();inputText_focus()"><label '+ohi_ui_title('sequentialTypingTip','한 글쇠씩 이어서 넣는 방식으로 모아치기 자판 쓰기')+'>'+ohi_ui_translate('html','sequentialTyping','이어치기')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(KE=='Ko' && Ko_type.substr(0,3)=='3m-') opt.style.display = 'block';
 		else opt.style.display = 'none';
 
 		opt_name = 'convenience_combination';
-		ft = 'show_keyboard_layout();inputText_focus()"><label title="입력 편의를 높이기 위한 요즘한글 낱자 조합">편의 낱자 조합</label>';
+		ft = 'show_keyboard_layout();inputText_focus()"><label '+ohi_ui_title('convenienceTip','입력 편의를 높이기 위한 요즘한글 낱자 조합')+'>'+ohi_ui_translate('html','convenienceCombinations','편의 낱자 조합')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(!is_old_hangeul_input() && typeof current_layout_info.hangeul_convenience_combination_table!='undefined') opt.style.display = 'block';
 		else opt.style.display = 'none';
@@ -3671,7 +3671,7 @@ function show_options() {
 		var sublayout = find_sublayout(layout_info);
 
 		opt_name = 'enable_double_final_ext';
-		ft = 'ohiChange_enable_double_final_ext(this.checked);inputText_focus()"><label title="윗글쇠를 함께 누르거나 같은 글쇠를 거듭 눌러 겹받침 넣기">겹받침 확장</label>';
+		ft = 'ohiChange_enable_double_final_ext(this.checked);inputText_focus()"><label '+ohi_ui_title('extendedFinalsTip','윗글쇠를 함께 누르거나 같은 글쇠를 거듭 눌러 겹받침 넣기')+'>'+ohi_ui_translate('html','extendedFinals','겹받침 확장')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(Ko_type.substr(0,3)!='3m-' && !is_old_hangeul_input() && sublayout.indexOf(0x11AD)>=0) opt.style.display = 'block';
 		else opt.style.display = 'none';
@@ -3683,7 +3683,7 @@ function show_options() {
 		opts.style.display = 'block';
 
 		opt_name = 'square_layout';
-		ft = 'show_keyboard_layout();inputText_focus()"><label>가지런한 배열표</label>';
+		ft = 'show_keyboard_layout();inputText_focus()"><label>'+ohi_ui_translate('html','alignedGrid','가지런한 배열표')+'</label>';
 		opt = add_option(opts, opt_name, ft);
 		if(ohi_menu_num && ohi_menu_num<3 && option.show_layout) opt.style.display = 'block';
 		else opt.style.display = 'none';
@@ -3720,7 +3720,7 @@ function show_keyboard_layout(type) {
 	}
 	else if(!type) {
 		option.show_layout = 0;
-		rows.innerHTML = '<div class="show_layout"><span class="menu" onclick="option.show_layout=1;show_keyboard_layout(1);inputText_focus()">배열표 보이기</span></div>';
+		rows.innerHTML = '<div class="show_layout"><span class="menu" onclick="option.show_layout=1;show_keyboard_layout(1);inputText_focus()">'+ohi_ui_translate('html','showKeyboard','배열표 보이기')+'</span></div>';
 		var opt = document.getElementById('option_square_layout');
 		opt.style.display = 'none';
 		return false;
@@ -3787,7 +3787,7 @@ function show_keyboard_layout(type) {
 	ue.push(['기준','영문','한글','Space','한/영','2벌식','3벌식']);
 	de[4] = ['자판','바꿈','바꿈','','','바꿈','바꿈'];
 
-	inner_html += '<div id="keyboardLayoutInfo"></div><span class="menu" onclick="show_keyboard_layout(0);inputText_focus()" onmouseover="this.className=\'menu over\'" onmouseout="this.className=\'menu\'">배열표 숨기기</span>';
+	inner_html += '<div id="keyboardLayoutInfo"></div><span class="menu" onclick="show_keyboard_layout(0);inputText_focus()" onmouseover="this.className=\'menu over\'" onmouseout="this.className=\'menu\'">'+ohi_ui_translate('html','hideKeyboard','배열표 숨기기')+'</span>';
 	inner_html += '<div id="keyboardLayoutTable">';
 	for(i=0;i<5;++i) inner_html += '<div id="row'+i+'" class="row"></div>';
 	inner_html += '</div>';
@@ -3814,7 +3814,7 @@ function show_keyboard_layout(type) {
 				else if(unicode_ga.indexOf(charCode)>=0) tdclass = 'h2';
 				else if(unicode_ggeut.indexOf(charCode)>=0) tdclass = 'h3';
 
-				if(special_chars.indexOf(charCode)>=0) dh[i][j] = special_chars_string[special_chars.indexOf(charCode)];
+				if(special_chars.indexOf(charCode)>=0) dh[i][j] = (special_chars.indexOf(charCode)==0 ? special_chars_string[0].replace('>한글</span>', '>'+ohi_ui_translate('html','hangul','한글')+'</span>') : special_chars_string[special_chars.indexOf(charCode)]);
 
 				if(tdclass.substr(0,1)!='h')
 					if(unicode_modern_ggeut.indexOf(uh[i][j].charCodeAt(0))>=0) tdclass = 'h3';
@@ -3863,7 +3863,7 @@ function show_keyboard_layout(type) {
 			if(function_keys.indexOf(k)>=0) col.className += ' function';
 
 			var up = appendChild(col,'div','up','up'+k);
-			appendChild(up,'div','ue','ue'+k,ue[i][j]);
+			appendChild(up,'div','ue','ue'+k,i==4 && j!=3 ? ohi_ui_translate('html',['base','english','hangul','','toggleLanguage','twoSet','threeSet'][j],ue[i][j]) : ue[i][j]);
 
 			if(uh[i]) {
 				if(uh[i][j]) {
@@ -3874,7 +3874,7 @@ function show_keyboard_layout(type) {
 					}
 					else charCode = uh[i][j];
 
-					if(special_chars.indexOf(charCode)>=0) uh[i][j] = special_chars_string[special_chars.indexOf(charCode)];
+					if(special_chars.indexOf(charCode)>=0) uh[i][j] = (special_chars.indexOf(charCode)==0 ? special_chars_string[0].replace('>한글</span>', '>'+ohi_ui_translate('html','hangul','한글')+'</span>') : special_chars_string[special_chars.indexOf(charCode)]);
 					if(Ko_type.substr(0,2)=='2-' && is_galmadeuli_input() && unicode_ga.indexOf(charCode)>=0) { // 두벌식 갈마들이 자판
 						// 윗글 자리에 홀소리가 있으면 홀소리 글쇠로 나타냄
 						if(unicode_ga.indexOf(charCode)>=0) document.getElementById('key'+k).className = 'h2';
@@ -3895,18 +3895,18 @@ function show_keyboard_layout(type) {
 				var down = appendChild(col,'div','down','down'+k);
 				charCode = de[i][j].charCodeAt(0);
 				if(unicode_NFD_hangeul_phoneme.indexOf(charCode)>=0) de[i][j] = String.fromCharCode(convert_into_compatibility_hangeul_letter(charCode));
-				appendChild(down,'div','de','de'+k,de[i][j]);
+				appendChild(down,'div','de','de'+k,i==4 ? ohi_ui_translate('html',j==0 ? 'layout' : 'switchLayout',de[i][j]) : de[i][j]);
 				if(!sign_ext_state && dh[i] && (!dh[i][j] || dh[i][j]==de[i][j])) dh[i][j]=' ';
 				if(dh[i] && dh[i][j]) appendChild(down,'div','dh','dh'+k,dh[i][j]);
 			}
 		}
 	}
 
-	var sign_ext_tag = '<span style="margin-left:-1px;background:black;color:#fff;letter-spacing:0px;font-size:0.7em;">기호</div>';
-	var sign_ext_tag1 = '<span style="margin:0;padding:0;background:black;color:#fff;letter-spacing:-2px;font-size:0.7em;">기호①</span>';
-	var sign_ext_tag2 = '<span style="margin:0;padding:0;background:black;color:#fff;letter-spacing:-2px;font-size:0.7em">기호②</span>';
-	var han_ext_tag1 = '<span style="margin:0;padding:0;background:black;color:#fff;letter-spacing:-2px;font-size:0.7em;">한글①</span>';
-	var han_ext_tag2 = '<span style="margin:0;padding:0;background:black;color:#fff;letter-spacing:-2px;font-size:0.7em;">한글②</span>';
+	var sign_ext_tag = '<span style="margin-left:-1px;background:black;color:#fff;letter-spacing:0px;font-size:0.7em;">'+ohi_ui_translate('html','symbol','기호')+'</span>';
+	var sign_ext_tag1 = '<span style="margin:0;padding:0;background:black;color:#fff;letter-spacing:-2px;font-size:0.7em;">'+ohi_ui_translate('html','symbol1','기호①')+'</span>';
+	var sign_ext_tag2 = '<span style="margin:0;padding:0;background:black;color:#fff;letter-spacing:-2px;font-size:0.7em">'+ohi_ui_translate('html','symbol2','기호②')+'</span>';
+	var han_ext_tag1 = '<span style="margin:0;padding:0;background:black;color:#fff;letter-spacing:-2px;font-size:0.7em;">'+ohi_ui_translate('html','hangul1','한글①')+'</span>';
+	var han_ext_tag2 = '<span style="margin:0;padding:0;background:black;color:#fff;letter-spacing:-2px;font-size:0.7em;">'+ohi_ui_translate('html','hangul2','한글②')+'</span>';
 	var Moachigi_modifier_tag = '<span style="background:black;color:#fff;font-size:1em;">⇦</span>';
 
 	if(option.enable_sign_ext && KE=='Ko' && Ko_type.substr(0,2)=='3-' && typeof current_layout_info.extended_sign_layout != 'undefined') { // 공세벌식 자판의 기호 확장 글쇠 나타내기
@@ -3961,7 +3961,7 @@ function show_keyboard_layout(type) {
 		}
 
 		if(is_old_hangeul_input() && !sign_ext_state) { // 신세벌식 P, P2 옛한글 받침 배열
-			document.getElementById('de32').innerHTML = ohiHangeul3_HanExtKey ? '' : '<span style="margin-left:-1px;background:black;color:#fff;letter-spacing:0px;font-size:0.7em;">받침</span>';
+			document.getElementById('de32').innerHTML = ohiHangeul3_HanExtKey ? '' : '<span style="margin-left:-1px;background:black;color:#fff;letter-spacing:0px;font-size:0.7em;">'+ohi_ui_translate('html','final','받침')+'</span>';
 			document.getElementById('de15').innerHTML = ohiHangeul3_HanExtKey ? '' : '<span class="old_hangeul_aux">ㅿ</span>';
 			document.getElementById('de29').innerHTML = ohiHangeul3_HanExtKey ? '' : '<span class="old_hangeul_aux">ㆁ</span>';
 			document.getElementById('de31').innerHTML = ohiHangeul3_HanExtKey ? '' : '<span class="old_hangeul_aux">ㆆ</span>';
@@ -4019,9 +4019,9 @@ function show_keyboard_layout(type) {
 
 	if(KE=='Ko' && (Ko_type=='3t-Oesol' || Ko_type=='4t-1985' || Ko_type=='3v-KSX5002')) {
 		document.getElementById('ue41').innerHTML = 'Shift';
-		document.getElementById('de41').innerHTML = '(받침)';
+		document.getElementById('de41').innerHTML = ohi_ui_translate('html','finalParen','(받침)');
 		document.getElementById('ue52').innerHTML = 'Shift';
-		document.getElementById('de52').innerHTML = '(받침)';
+		document.getElementById('de52').innerHTML = ohi_ui_translate('html','finalParen','(받침)');
 		if(Ko_type=='4t-1985') {
 			// 홀소리와 받침이 함께 든 글쇠를 받침이 든 글쇠와 같은 색으로 나타냄
 			document.getElementById('key25').className = 'h3';
@@ -4047,6 +4047,24 @@ function checkCapsLock() {
   return false;
 }
 
+// HTML에 넣는 문자열의 특수 문자를 바꿈
+/** @param {string} value */
+function escape_html(value) {
+	/** @type {Record<string,string>} */
+	var escapeMap = {'&':'&amp;', '"':'&quot;', "'":'&#39;', '<':'&lt;', '>':'&gt;'};
+	return value.replace(/[&"'<>]/g, function(c) {return escapeMap[c];});
+}
+
+// 화면 문구를 쓰임새에 따라 번역함. 국제화 파일이 없으면 원래 문구를 씀
+function ohi_ui_translate(format, id, original) {
+	return typeof ohi_i18n!='undefined' ? ohi_i18n.translate(format,id) : original;
+}
+
+// 풀이 글의 번역 이름과 제목을 함께 붙임
+function ohi_ui_title(id, original) {
+	return 'data-ohi-title="'+id+'" title="'+ohi_ui_translate('attr',id,original)+'"';
+}
+
 /**
  * @param {HTMLElement | HTMLInputTarget} text 베낄 글이 든 요소
  * @param {string} [success_message] 베끼기에 성공했을 때 나타낼 말
@@ -4066,11 +4084,11 @@ function copyToClipboard(text, success_message, failure_message) {
 		t.focus();
 		t.select();
 		// 주소 글상자에는 글자 범위를 따로 지정할 수 없음
-		if(t.type!='url' && t.setSelectionRange) t.setSelectionRange(0,t.value.length);
+		if(t.setSelectionRange) t.setSelectionRange(0,t.value.length);
 	}
 	function finish(copied) {
 		if(t!=text) document.body.removeChild(t);
-		alert(copied ? (success_message || '잘 베껴졌습니다.') : (failure_message || '글을 베끼지 못했습니다.'));
+		alert(copied ? (success_message || ohi_ui_translate('text','textCopied','잘 베껴졌습니다.')) : (failure_message || ohi_ui_translate('text','textCopyFailed','글을 베끼지 못했습니다.')));
 	}
 	// 새 베끼기 기능을 쓸 수 없으면 종전 방식으로 베낌
 	function copy_by_selection() {
@@ -4078,7 +4096,7 @@ function copyToClipboard(text, success_message, failure_message) {
 		try {
 			select_text();
 			copied = document.execCommand('copy');
-		} catch(e) {}
+		} catch(e) { console.error(e); }
 		finish(copied);
 	}
 	try {
@@ -4087,18 +4105,28 @@ function copyToClipboard(text, success_message, failure_message) {
 			navigator.clipboard.writeText(t.value).then(function() { finish(true); },copy_by_selection);
 			return;
 		}
-	} catch(e) {}
+	} catch(e) { console.error(e); }
 	copy_by_selection();
+}
+
+// 메뉴 명령에서 한글·영문·기준 자판의 이름만 읽어 들임
+function ohi_layout_menu_action(action) {
+	if(!action) return null;
+	var match = action.match(/\bohiChange\(\s*['"](Ko|En)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/);
+	if(match) return [match[1],match[2]];
+	match = action.match(/\bohiChange_KBD_type\(\s*['"]([^'"]+)['"]\s*\)/);
+	return match ? ['KBD',match[1]] : null;
 }
 
 // 고른 기준 자판과 한글·영문 자판을 메뉴에 드러냄
 function show_selected_layout_menu() {
 	var manual = document.getElementById('manual');
 	if(!manual || !document.getElementById('more_layouts_wrap')) return;
-	var actions = ["javascript:ohiChange('Ko','"+Ko_type+"')", "javascript:ohiChange('En','"+En_type+"')", "ohiChange_KBD_type('"+ohi_KBD_type+"');inputText_focus()"];
 	var menus = manual.querySelectorAll('kbd[onclick]');
 	for(var i=0; i<menus.length; ++i) {
-		if(actions.indexOf(menus[i].getAttribute('onclick'))>=0 || actions.indexOf('javascript:'+menus[i].getAttribute('onclick'))>=0) menus[i].setAttribute('data-selected','');
+		var action = ohi_layout_menu_action(menus[i].getAttribute('onclick'));
+		var selected = action && (action[0]=='Ko' && action[1]==Ko_type || action[0]=='En' && action[1]==En_type || action[0]=='KBD' && action[1]==ohi_KBD_type);
+		if(selected) menus[i].setAttribute('data-selected','');
 		else menus[i].removeAttribute('data-selected');
 	}
 	var panel = document.getElementById('layout_share');
@@ -4109,11 +4137,68 @@ function show_selected_layout_menu() {
 function open_selected_layout_menu() {
 	if(!document.getElementById('more_layouts_wrap')) return;
 	var groups = document.querySelectorAll('#more_layouts_wrap .layout_group_tab');
-	var action = "javascript:ohiChange('Ko','"+Ko_type+"')";
 	for(var i=0; i<groups.length; ++i) {
 		var link = document.getElementById(groups[i].id+'_link');
-		if(link && link.style.display!='none' && groups[i].querySelector('kbd[onclick="'+action+'"], kbd[onclick="'+action.replace(/^javascript:/,'')+'"]')) link.click();
+		if(!link || link.style.display=='none') continue;
+		var menus = groups[i].querySelectorAll('kbd[onclick]');
+		for(var j=0; j<menus.length; ++j) {
+			var action = ohi_layout_menu_action(menus[j].getAttribute('onclick'));
+			if(action && action[0]=='Ko' && action[1]==Ko_type) {
+				link.click();
+				break;
+			}
+		}
 	}
+}
+
+// 주소에 담는 불리언 입력 설정: [매개변수, 설정 이름, 처음 값, 종전 주소 이름...]
+var shareOptions = [
+	['nt', 'force_normal_typing', false, 'normal_typing'],
+	['df_ext', 'enable_double_final_ext', false, 'double_final_ext'],
+	['sign_ext', 'enable_sign_ext', true],
+	['y', 'enable_old_hangeul_input', false],
+	['hcj', 'use_hangeul_compatibility_jamo_when_entering_old_hangeul', true],
+	['diph', 'enable_Sin3_diphthong_key', true, 'diphthong'],
+	['pw', 'phonemic_writing', false, 'phonemic_writing'],
+	['abbr', 'abbreviation', false, 'abbreviation'],
+	['cc', 'convenience_combination', true, 'convenience_combination'],
+	['sun', 'sunalae', false, 'sunalae'],
+	['sq', 'square_layout', false, 'sl', 'square layout'],
+	['nfd', 'only_NFD_hangeul_encoding', false],
+	['shift_initial', 'enable_Sin3_adding_cheos_with_shift_key', false],
+	['pw_single', 'phonemic_writing_in_single_phoneme', true],
+	['pw_half', 'phonemic_writing_in_halfwidth_letter', false],
+	['pw_no_ieung', 'phonemic_writing_initial_ieung_ellipsis', true],
+	['pw_space', 'phonemic_writing_adding_space_every_syllable_end', false],
+	['pw_direct', 'phonemic_writing_directly', false],
+	['pw_final_to_initial', 'phonemic_writing_NFD_ggeut_to_cheos', true]
+];
+
+// 처음 값과 다른 불리언 입력 설정만 주소에 넣음
+function addShareOptions(url) {
+	for(var i=0; i<shareOptions.length; ++i) {
+		var item = shareOptions[i];
+		var enabled = !!option[item[1]];
+		if(enabled!=item[2]) url.searchParams.set(item[0], enabled ? '1' : '0');
+	}
+}
+
+// 주소에 지정된 불리언 설정 한 항목을 읽음. 기존 바꾸기 함수의 동작도 유지함
+function readShareOptions(field, enabled) {
+	for(var i=0; i<shareOptions.length; ++i) {
+		var item = shareOptions[i];
+		if(field!=item[0] && item.indexOf(field,3)<0) continue;
+		if(item[0]=='nt') ohiChange_force_normal_typing(enabled);
+		else if(item[0]=='df_ext') ohiChange_enable_double_final_ext(enabled);
+		else if(item[0]=='sign_ext') ohiChange_enable_sign_ext(enabled);
+		else if(item[0]=='y') {
+			option.enable_old_hangeul_input = enabled;
+			ohiChange_enable_old_hangeul_input();
+		}
+		else option[item[1]] = enabled;
+		return true;
+	}
+	return false;
 }
 
 // 고른 자판을 바로 불러 쓸 수 있는 주소를 만듦
@@ -4127,26 +4212,8 @@ function update_layout_share_url() {
 	url.searchParams.set('kbd',ohi_KBD_type);
 	url.searchParams.set('en',En_type);
 	url.searchParams.set('ko',Ko_type);
-	// 처음 값과 다른 입력 설정만 주소에 넣음
-	if(option.force_normal_typing) url.searchParams.set('nt',1);
-	if(option.enable_double_final_ext) url.searchParams.set('df_ext',1);
-	if(!option.enable_sign_ext) url.searchParams.set('sign_ext',0);
-	if(option.enable_old_hangeul_input) url.searchParams.set('y',1);
-	if(!option.use_hangeul_compatibility_jamo_when_entering_old_hangeul) url.searchParams.set('hcj',0);
-	if(!option.enable_Sin3_diphthong_key) url.searchParams.set('diph',0);
-	if(option.phonemic_writing) url.searchParams.set('pw',1);
-	if(option.abbreviation) url.searchParams.set('abbr',1);
-	if(!option.convenience_combination) url.searchParams.set('cc',0);
-	if(option.sunalae) url.searchParams.set('sun',1);
-	if(option.square_layout) url.searchParams.set('sq',1);
-	if(option.only_NFD_hangeul_encoding) url.searchParams.set('nfd',1);
-	if(option.enable_Sin3_adding_cheos_with_shift_key) url.searchParams.set('shift_initial',1);
-	if(!option.phonemic_writing_in_single_phoneme) url.searchParams.set('pw_single',0);
-	if(option.phonemic_writing_in_halfwidth_letter) url.searchParams.set('pw_half',1);
-	if(!option.phonemic_writing_initial_ieung_ellipsis) url.searchParams.set('pw_no_ieung',0);
-	if(option.phonemic_writing_adding_space_every_syllable_end) url.searchParams.set('pw_space',1);
-	if(option.phonemic_writing_directly) url.searchParams.set('pw_direct',1);
-	if(!option.phonemic_writing_NFD_ggeut_to_cheos) url.searchParams.set('pw_final_to_initial',0);
+	if(typeof ohi_i18n!='undefined') url.searchParams.set('lang',ohi_i18n.language());
+	addShareOptions(url);
 	if(typeof OHIExtension != 'undefined') {
 		var ext = OHIExtension.getShareOptions();
 		if(ext.extended) url.searchParams.set('ext',1);
@@ -4157,15 +4224,21 @@ function update_layout_share_url() {
 
 function toggle_layout_share() {
 	var panel = document.getElementById('layout_share');
-	if(!panel) return;
+	var toggle = document.getElementById('layout_share_toggle');
+
+	if(!panel || !toggle) return;
 	var hidden = panel.classList.toggle('hidden');
-	document.getElementById('layout_share_toggle').setAttribute('aria-expanded',!hidden);
+	toggle.setAttribute('aria-expanded',`${!hidden}`);
 	if(!hidden) update_layout_share_url();
 }
 
 function copy_layout_share_url() {
 	update_layout_share_url();
-	copyToClipboard(document.getElementById('layout_share_url'),'복사되었습니다.','주소를 복사하지 못했습니다. 선택된 주소를 직접 복사하세요.');
+	copyToClipboard(
+		document.getElementById('layout_share_url'),
+		ohi_ui_translate('text','shareUrlCopied','복사되었습니다.'),
+		ohi_ui_translate('text','shareUrlCopyFailed','주소를 복사하지 못했습니다. 선택된 주소를 직접 복사하세요.')
+	);
 }
 
 
@@ -4299,11 +4372,11 @@ function show_keyboard_layout_info() {
 
 	if(keyboardLayoutInfo) {
 		if(KE=='En') {
-			name = '<strong>[영문' + kbd + ']</strong> ';
-			if(En_type=='QWERTY') name += '쿼티 (QWERTY)';
-			else if(En_type=='Dvorak') name += '드보락 (Dvorak)';
-			else if(En_type=='Colemak') name += '콜맥 (Colemak)';
-			else if(En_type=='Workman') name += '워크맨 (Workman)';
+			name = '<strong>[' + ohi_ui_translate('text','english','영문') + kbd + ']</strong> ';
+			if(En_type=='QWERTY') name += ohi_ui_translate('text','qwerty','쿼티 (QWERTY)');
+			else if(En_type=='Dvorak') name += ohi_ui_translate('text','dvorak','드보락 (Dvorak)');
+			else if(En_type=='Colemak') name += ohi_ui_translate('text','colemak','콜맥 (Colemak)');
+			else if(En_type=='Workman') name += ohi_ui_translate('text','workman','워크맨 (Workman)');
 		}
 		else {
 			var beol = '3';
@@ -4311,21 +4384,20 @@ function show_keyboard_layout_info() {
 			else if(type_name.substr(0,1)=='4') beol = '4';
 
 			if(typeof VirtualTypewriter != 'undefined' && VirtualTypewriter.isEnabled())
-				name = '<strong>[가상 기계식 타자기' + kbd + ']</strong> ';
+				name = '<strong>[' + ohi_ui_translate('text','virtualTypewriterMenu','가상 기계식 타자기') + kbd + ']</strong> ';
 			else
-				name = '<strong>[한글 ' + beol + '벌식' + kbd + (is_galmadeuli_input() ? ': 갈마들이' : '') + (is_moachigi_input() ? ': 모아치기' : typeof OHIExtension != 'undefined' && OHIExtension.isPartialEnabled() ? ': 초중성 모아치기' : '') + ']</strong> ';
-
-			var full_name = typeof current_layout_info.full_name != undefined ? current_layout_info.full_name : '';
+				name = '<strong>[' + ohi_ui_translate('text','hangul','한글') + ' ' + beol + ohi_ui_translate('text','beolsik','벌식') + kbd + (is_galmadeuli_input() ? ': '+ohi_ui_translate('text','contextSensitive','갈마들이') : '') + (is_moachigi_input() ? ': '+ohi_ui_translate('text','chordedTyping','모아치기') : typeof OHIExtension != 'undefined' && OHIExtension.isPartialEnabled() ? ': '+ohi_ui_translate('text','partial','초중성 모아치기') : '') + ']</strong> ';
+			var full_name = typeof current_layout_info.full_name != 'undefined' ? current_layout_info.full_name : '';
 			if(is_old_hangeul_input()) {
 				if(typeof find_layout_info('Ko', current_layout_info.old_hangeul_layout_type_name).full_name != 'undefined')
 					full_name = find_layout_info('Ko', current_layout_info.old_hangeul_layout_type_name).full_name;
 			}
 			if(typeof OHIExtension != 'undefined' && Ko_type=='2-KSX5002' && OHIExtension.isEnabled()) {
-				name += '두겹이 (두벌식 겹받침 e) <a href="https://blog.naver.com/eekdland/224142632310" target="_blank" rel="noopener noreferrer">ⓘ</a>';
+				name += ohi_ui_translate('text','dugyeobLayout','두겹이 (두벌식 겹받침 e)') + ' <a href="https://blog.naver.com/eekdland/224142632310" target="_blank" rel="noopener noreferrer">ⓘ</a>';
 				keyboardLayoutInfo.innerHTML = name;
 				return;
 			}
-			if(typeof current_layout_info.full_name != 'undefined') name += full_name;
+			if(typeof current_layout_info.full_name != 'undefined') name += (typeof ohi_i18n!='undefined' ? ohi_i18n.layoutName(is_old_hangeul_input() && current_layout_info.old_hangeul_layout_type_name ? current_layout_info.old_hangeul_layout_type_name : type_name,full_name) : full_name);
 
 			if(is_old_hangeul_input() && typeof current_layout_info.old_hangeul_layout_type_name != 'undefined'
 			 && typeof find_layout_info('Ko', current_layout_info.old_hangeul_layout_type_name).link != 'undefined'
@@ -4840,7 +4912,7 @@ function ohiKeydown(e) {
 				}
 			}
 			else if(typeof OHIExtension != 'undefined') OHIExtension.flushPartialChord();
-			// 일반 문자 입력으로 다시 처리되지 않도록 keypress를 건너뛰고 누리보기의 기본 동작을 막습니다.
+			// 일반 문자 입력으로 다시 처리되지 않도록 keypress를 건너뛰고 웹 누비개의 기본 동작을 막습니다.
 			tableKey_press(shortcut);
 			onkeypress_skip=1;
 			if(e.preventDefault) e.preventDefault();
@@ -5210,13 +5282,14 @@ function inputText_rows(r) { // 글상자(textarea)의 줄 수를 바꿈
 function url_query() {
 	var field, value, TF, extended, partial;
 	var address = unescape(location.href);
-	var fields = (address.slice(address.indexOf('?')+1,address.length)).split('&');
-	for(var i=0; i<fields.length; ++i){
-		field = fields[i].split('=')[0].toLowerCase();
-		value = fields[i].split('=')[1];
+	var params = new URLSearchParams(location.search);
+
+	for(var [field, value] of params) {
+		field = field.toLowerCase();
 		TF = !value || value=='0' || value.toLowerCase()=='f' || value.toLowerCase()=='false' ? 0 : 1;
 		if(value===undefined || !value) continue;
 
+		if(readShareOptions(field,TF)) continue;
 		if(field=='kbd') { // 기준 자판
 			if(value.toUpperCase()=='QWERTY' || value.toUpperCase()=='QWERTZ' || value.toUpperCase()=='AZERTY')
 				ohiChange_KBD_type(value.toUpperCase());
@@ -5230,61 +5303,16 @@ function url_query() {
 		else if(field=='statusbar') { // 오른쪽 아래에 보람줄 나타내기
 			setTimeout(function(){show_ohiStatusBar(TF);}, 250);
 		}
-		else if(field=='sign_ext') { // 기호 확장
-			ohiChange_enable_sign_ext(TF);
-		}
-		else if(field=='double_final_ext' || field=='df_ext') { // 겹받침 확장
-			ohiChange_enable_double_final_ext(TF);
-		}
-		else if(field=='sl' || field=='square layout') {
-			option.square_layout = TF;
-		}
-		else if(field=='normal_typing' || field=='nt') { // 모아치기 자판을 이어치기로 쓰기
-			ohiChange_force_normal_typing(TF);
-		}
 		else if(field=='ncr') { // HTML 문자 참조 보이기
 			option.NCR = TF;
 		}
 		else if(field=='ncr_only_cgg') { // 첫가끝 조합형 한글만 HTML 문자 참조로 바꾸어 보이기
 			converting_option.convert_only_NFD_hangeul_encoding_in_NCR_text = TF;
 		}
-		else if(field=='y') { // 신세벌식 자판으로 옛한글 겹낱자 조합하기
-			option.enable_old_hangeul_input = TF;
-			ohiChange_enable_old_hangeul_input();
-		}
-		else if(field=='hcj') { // 옛한글 자판을 쓸 때에 낱자를 호환용 한글 자모(Hangul Compatibility Jamo)로 넣기
-			option.use_hangeul_compatibility_jamo_when_entering_old_hangeul = TF;
-		}
-		else if(field=='diph' || field=='diphthong') { // 신세벌식 자판으로 옛한글을 조합할 때 오른쪽 아랫글 자리에서 홀소리를 넣을지
-			option.enable_Sin3_diphthong_key = TF;
-		}
-		else if(field=='pw' || field=='phonemic_writing') { // 풀어쓰기
-			option.phonemic_writing = TF;
-		}
-		else if(field=='abbr' || field=='abbreviation') { // 이어치기 자판에서 줄임말 기능 쓰기
-			option.abbreviation = TF;
-		}
-		else if(field=='cc' || field=='convenience_combination') { // 입력 편의를 높이는 한글 편의 조합 쓰기 (조합표가 지정되어 있을 때)
-			option.convenience_combination = TF;
-		}
-		else if(field=='sun' || field=='sunalae') { // 두벌식 자판 순아래 조합
-			option.sunalae = TF;
-		}
-		else if(field=='nfd') option.only_NFD_hangeul_encoding = TF;
-		else if(field=='shift_initial') option.enable_Sin3_adding_cheos_with_shift_key = TF;
-		else if(field=='pw_single') option.phonemic_writing_in_single_phoneme = TF;
-		else if(field=='pw_half') option.phonemic_writing_in_halfwidth_letter = TF;
-		else if(field=='pw_no_ieung') option.phonemic_writing_initial_ieung_ellipsis = TF;
-		else if(field=='pw_space') option.phonemic_writing_adding_space_every_syllable_end = TF;
-		else if(field=='pw_direct') option.phonemic_writing_directly = TF;
-		else if(field=='pw_final_to_initial') option.phonemic_writing_NFD_ggeut_to_cheos = TF;
 		else if(field=='ext') extended = TF; // 부가기능 순아래
 		else if(field=='partial') partial = TF; // 나눠치기
 		else if(field == 'row') { // 글상자(textarea)의 줄 수
 			setTimeout(function(){inputText_rows(value);},250);
-		}
-		else if(field == 'sq') { // 가지런한 배열표로 나타내기
-			option.square_layout = TF;
 		}
 	}
 	// 추가 기능은 본체의 자판과 입력 설정을 먼저 읽고 나서 켜거나 끔
@@ -5296,7 +5324,7 @@ function url_query() {
 		};
 		if(typeof OHIExtension != 'undefined') apply_extension_options();
 		else if(document.readyState=='loading' && document.addEventListener)
-			document.addEventListener('DOMContentLoaded',apply_extension_options);
+			document.addEventListener('DOMContentLoaded', apply_extension_options, {once: true});
 	}
 }
 
@@ -5709,11 +5737,14 @@ function init_layout_menu() {
 	show_selected_layout_menu();
 	open_selected_layout_menu();
 	// 입력 설정을 바꾸고 나면 펼쳐 둔 공유 주소도 바꿈
-	if(document.getElementById('layout_share') && document.addEventListener)
-		document.addEventListener('change',function(e) {
+	if(document.getElementById('layout_share') && document.addEventListener){
+		var option_bars = document.querySelectorAll('.option_bar');
+		for(var i=0; i<option_bars.length; ++i) option_bars[i].addEventListener('change', function(e) {
+			if(e.target.type!='checkbox') return;
 			var panel = document.getElementById('layout_share');
-			if(panel && !panel.classList.contains('hidden') && e.target.type=='checkbox') update_layout_share_url();
+			if(panel && !panel.classList.contains('hidden')) update_layout_share_url();
 		});
+	}
 }
 
 // 글상자를 벗어나거나 마우스로 글을 넣을 자리를 바꾸기 전에 모아 둔 글쇠를 마무리함

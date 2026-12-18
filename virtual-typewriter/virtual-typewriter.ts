@@ -3,6 +3,7 @@ declare var current_layout_info: { KE?: string; type_name?: string; full_name?: 
 declare var Ko_type: string;
 declare var K3_91_layout: number[];
 declare function ohiKeyswap(e: KeyboardEvent, key: number): number;
+declare function ohi_ui_translate(format: string, id: string, original: string): string;
 declare function ohi_physical_key(e: KeyboardEvent): string;
 declare function tableKey_press(key: number): void;
 declare var ohi_KBD_type: string;
@@ -363,7 +364,7 @@ namespace VirtualTypewriter {
             if (token === request && next) {
                 try { await loadFont(next); }
                 catch {
-                    if (token === request) alert('직결식 글꼴을 불러오지 못했습니다. 가상 기계식 타자기를 열 수 없습니다.');
+                    if (token === request) alert(typeof ohi_i18n != 'undefined' ? ohi_i18n.translate('text','typewriterFontError') : '직결식 글꼴을 불러오지 못했습니다. 가상 기계식 타자기를 열 수 없습니다.');
                     return;
                 }
             }
@@ -462,7 +463,7 @@ namespace VirtualTypewriter {
 
     function blockSearch(e: Event) {
         e.preventDefault();
-        alert('가상 기계식 타자기로는 검색하실 수 없습니다.');
+        alert(typeof ohi_i18n != 'undefined' ? ohi_i18n.translate('text','typewriterSearchError') : '가상 기계식 타자기로는 검색하실 수 없습니다.');
     }
 
     function prevent(e: Event) { e.preventDefault(); }
@@ -485,13 +486,13 @@ namespace VirtualTypewriter {
         keepEnd();
     }
     function confirmClear(f = getInputElement()) {
-        return !f?.value || confirm('지금까지 쓴 글이 지워집니다. 계속하시겠습니까?');
+        return !f?.value || confirm(typeof ohi_i18n != 'undefined' ? ohi_i18n.translate('text','typewriterConfirmClear') : '지금까지 쓴 글이 지워집니다. 계속하시겠습니까?');
     }
 
     // 글을 모두 지우고 두루마리 막대와 가리키개를 처음 자리로 돌립니다.
     export function clearInput(f: HTMLTextAreaElement | null, ask = false) {
         if (!f) {
-            alert('지울 글상자를 찾을 수 없습니다.');
+            alert(typeof ohi_i18n != 'undefined' ? ohi_i18n.translate('text','typewriterClearError') : '지울 글상자를 찾을 수 없습니다.');
             return;
         }
         if (!ask || confirmClear(f)) {
@@ -502,7 +503,9 @@ namespace VirtualTypewriter {
         keepEnd();
     }
 
-    function copyNotice() { alert('가상 기계식 타자기로 쓴 글은 베낄 수 없습니다. 화면을 캡처해 주세요.'); }
+    function copyNotice() {
+      alert(ohi_ui_translate('text','typewriterCopyError','가상 기계식 타자기로 쓴 글은 베낄 수 없습니다. 화면을 캡처해 주세요.'));
+    }
     function blockCopy(e: Event) { e.preventDefault(); copyNotice(); }
     export function tryCopy(el: HTMLElement) {
         if (!active || el !== getInputElement()) return false;

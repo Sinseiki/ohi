@@ -404,13 +404,25 @@ namespace OHIExtension {
 
         cb.checked = !!type && !!extendedEnabled[type];
 
-        if (type === '2-Dujule') {
-            label.title = '두줄이 자판으로 빗금 글쇠를 다음에 눌러 겹닿소리(된소리)를 넣고 홀소리에 갈마들이 기능 넣기';
-            label.innerHTML = '부가기능 순아래 <a href="https://blog.naver.com/eekdland/224288483666" target="_blank" rel="noopener noreferrer">ⓘ</a>';
-        } else {
-            label.title = '두겹이 자판으로 쌍반점 글쇠를 다음에 눌러 겹닿소리(된소리) 넣기';
-            label.innerHTML = '두겹이 순아래 <a href="https://blog.naver.com/eekdland/224142632310" target="_blank" rel="noopener noreferrer">ⓘ</a>';
-        }
+        // 자판별 번역 이름과 소개 주소를 함께 관리합니다.
+        const info = type === '2-Dujule' ? {
+            label: 'dujul',
+            tip: 'dujulTip',
+            fallbackLabel: '부가기능 순아래',
+            fallbackTip: '두줄이 자판으로 빗금 글쇠를 다음에 눌러 겹닿소리(된소리)를 넣고 홀소리에 갈마들이 기능 넣기',
+            url: 'https://blog.naver.com/eekdland/224288483666'
+        } as const : {
+            label: 'dugyeob',
+            tip: 'dugyeobTip',
+            fallbackLabel: '두겹이 순아래',
+            fallbackTip: '두겹이 자판으로 쌍반점 글쇠를 다음에 눌러 겹닿소리(된소리) 넣기',
+            url: 'https://blog.naver.com/eekdland/224142632310'
+        } as const;
+        const i18n = typeof ohi_i18n != 'undefined' ? ohi_i18n : null;
+        if(i18n) i18n.setTitle(label, info.tip);
+        else label.title = info.fallbackTip;
+        label.innerHTML = (i18n ? i18n.translate('html', info.label) : info.fallbackLabel) +
+            ' <a href="' + info.url + '" target="_blank" rel="noopener noreferrer">ⓘ</a>';
         renderPartialOptions(opts);
     }
 
@@ -602,7 +614,7 @@ namespace OHIExtension {
             opts.insertAdjacentHTML('beforeend', `
                 <div class="option" id="option_ohi_partial_moachigi">
                     <input name="ohi_partial_moachigi" class="checkbox" type="checkbox" id="ohi_partial_checkbox">
-                    <label title="첫소리와 가운뎃소리를 함께 누르거나 겹받침을 한꺼번에 눌러 넣을 수 있는 모아치기">초중성 모아치기 <a href="https://blog.naver.com/eekdland/224208062611" target="_blank" rel="noopener noreferrer">ⓘ</a></label>
+                    <label data-ohi-title="partialTip" title="${typeof ohi_i18n != 'undefined' ? ohi_i18n.translate('attr','partialTip') : '첫소리와 가운뎃소리를 함께 누르거나 겹받침을 한꺼번에 눌러 넣을 수 있는 모아치기'}">${typeof ohi_i18n != 'undefined' ? ohi_i18n.translate('html','partial') : '초중성 모아치기'} <a href="https://blog.naver.com/eekdland/224208062611" target="_blank" rel="noopener noreferrer">ⓘ</a></label>
                 </div>
             `);
             wrap = document.getElementById(id);
