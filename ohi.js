@@ -4689,6 +4689,17 @@ function ohiChange_between_same_type(type) {	// 같은 한·영 종류의 배열
 	ohiChange('Ko',next_type);
 }
 
+// 다른 언어에서 전환하면 기본 자판을 고르고, 같은 언어에서는 다음 자판으로 바꿈
+/**
+ * @param {'En' | 'K2' | 'K3'} type 자판 종류
+ */
+function ohiChange_by_type(type) {
+	if(type=='En' && ohi_KE=='Ko') ohiChange('En','QWERTY');
+	else if(type=='K2' && ohi_KE=='En') ohiChange('Ko','2-KSX5002');
+	else if(type=='K3' && ohi_KE=='En') ohiChange('Ko','3-90');
+	else ohiChange_between_same_type(type);
+}
+
 /**
  * @param {string} [type] 바꿀 종류. 생략하면 다음 종류로 바꿈
  */
@@ -4898,18 +4909,9 @@ function ohiKeydown(e) {
 			if(!e.repeat) {
 				if(shortcut==13) ohiChange_KBD_type(); // 기준 자판 바꾸기
 				else if(shortcut==32) ohiChange_KE(); // 한·영 상태 바꾸기
-				else if(shortcut==49) { // 영문 배열 종류 바꾸기
-					if(KE=='Ko') ohiChange('En','QWERTY');
-					else ohiChange_between_same_type('En');
-				}
-				else if(shortcut==50) { // 두벌식 배열 종류 바꾸기
-					if(KE=='En') ohiChange('Ko','2-KSX5002');
-					else ohiChange_between_same_type('K2');
-				}
-				else if(shortcut==51) { // 세벌식 배열 종류 바꾸기
-					if(KE=='En') ohiChange('Ko','3-90');
-					else ohiChange_between_same_type('K3');
-				}
+				else if(shortcut==49) ohiChange_by_type('En'); // 영문 배열 종류 바꾸기
+				else if(shortcut==50) ohiChange_by_type('K2'); // 두벌식 배열 종류 바꾸기
+				else if(shortcut==51) ohiChange_by_type('K3'); // 세벌식 배열 종류 바꾸기
 			}
 			else if(typeof OHIExtension != 'undefined') OHIExtension.flushPartialChord();
 			// 일반 문자 입력으로 다시 처리되지 않도록 keypress를 건너뛰고 웹 누비개의 기본 동작을 막습니다.
@@ -5438,18 +5440,18 @@ function tableKey_clicked(e, key_num, dk, uk){
 		inputText_focus();
 	}
 	if(dk==-2) { // 영문 자판 바꾸기 단추
-		ohiChange_between_same_type('En');
+		ohiChange_by_type('En');
 	}
 	if(dk==-3) { // 한글 자판 바꾸기 단추
 		ohiChange_between_same_type('Ko');
 		inputText_focus();
 	}
 	if(dk==-11) {	// 3벌식 자판 바꾸기 단추
-		ohiChange_between_same_type('K3');
+		ohiChange_by_type('K3');
 		inputText_focus();
 	}
 	if(dk==-12) { // 2벌식 자판 바꾸기 단추
-		ohiChange_between_same_type('K2');
+		ohiChange_by_type('K2');
 	}
 	if(dk==-13) { // 한·영 상태 바꾸기 단추
 		ohiChange_KE();
