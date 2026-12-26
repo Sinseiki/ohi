@@ -4377,6 +4377,7 @@ function show_keyboard_layout_info() {
 			else if(En_type=='Dvorak') name += ohi_ui_translate('text','dvorak','드보락 (Dvorak)');
 			else if(En_type=='Colemak') name += ohi_ui_translate('text','colemak','콜맥 (Colemak)');
 			else if(En_type=='Workman') name += ohi_ui_translate('text','workman','워크맨 (Workman)');
+			link = current_layout_info.link;
 		}
 		else {
 			var beol = '3';
@@ -4406,8 +4407,8 @@ function show_keyboard_layout_info() {
 			else if(typeof current_layout_info.link != 'undefined' && current_layout_info.link)
 				link = current_layout_info.link;
 
-			if(link) name += ' <a href="'+link+'" target="_blank">ⓘ</a>';
 		}
+		if(link) name += ' <a href="'+link+'" target="_blank">ⓘ</a>';
 
 		keyboardLayoutInfo.innerHTML = name;
 	}

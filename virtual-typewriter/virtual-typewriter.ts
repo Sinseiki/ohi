@@ -314,7 +314,7 @@ namespace VirtualTypewriter {
     // 3-91은 기존 배열을 그대로 참조합니다.
     export const layouts: OHILayoutInfo[] = [
         {KE: 'Ko', type_name: '3v-KSX5002', full_name: '한국 표준 직결식 변형', layout: K2_KSX5002_direct_layout, virtual_typewriter_font: 'ksx5002', link: 'https://github.com/Sinseiki/ohi/tree/master/virtual-typewriter'},
-        {KE: 'Ko', type_name: '3v-91', full_name: '3-91 (공병우 최종 자판)', layout: K3_91_layout, virtual_typewriter_font: '391'},
+        {KE: 'Ko', type_name: '3v-91', full_name: '3-91 (공병우 최종 자판)', layout: K3_91_layout, virtual_typewriter_font: '391', link: 'https://namu.wiki/w/%EC%84%B8%EB%B2%8C%EC%8B%9D/%EC%9E%90%ED%8C%90%20%EC%A2%85%EB%A5%98#3-91%20(%EA%B3%B5%EB%B3%91%EC%9A%B0%20%EC%B5%9C%EC%A2%85%20%EC%9E%90%ED%8C%90)%20(1991)'},
         {KE: 'Ko', type_name: '3v-Sin3-P2', full_name: '신세벌식 P2 직결식 변형', layout: K3_Sin3_P2_direct_layout, virtual_typewriter_font: 'sin3p2', link: 'https://github.com/Sinseiki/ohi/tree/master/virtual-typewriter'},
         {KE: 'Ko', type_name: '3v-Semoe', full_name: '세모이(세벌식 모아치기 e) 직결식', layout: K3_Semoe_direct_layout, virtual_typewriter_font: 'semoe', link: 'https://github.com/Sinseiki/Semo-e_keyboard/tree/main/%EC%84%B8%EB%AA%A8%EC%9D%B4%20%EC%A7%81%EA%B2%B0%EC%8B%9D%20%EC%9E%90%ED%8C%90'},
     ];

@@ -37,23 +37,23 @@ input_combination_table_info();
 var keyboard_layouts = [];
 keyboard_layouts[0] = new keyboard_layout_info();
 
-keyboard_layouts.push({KE: 'En', type_name: 'QWERTY', full_name: 'QWERTY', layout: En_QWERTY_layout});
-keyboard_layouts.push({KE: 'En', type_name: 'Dvorak', full_name: 'Dvorak', layout: En_Dvorak_layout, capslock_layout: En_Dvorak_capslock_layout});
-keyboard_layouts.push({KE: 'En', type_name: 'Colemak', full_name: 'Colemak', layout: En_Colemak_layout, capslock_layout: En_Colemak_capslock_layout});
-keyboard_layouts.push({KE: 'En', type_name: 'Workman', full_name: 'Workman', layout: En_Workman_layout, capslock_layout: En_Workman_capslock_layout});
+keyboard_layouts.push({KE: 'En', type_name: 'QWERTY', full_name: 'QWERTY', layout: En_QWERTY_layout, link: 'https://namu.wiki/w/QWERTY'});
+keyboard_layouts.push({KE: 'En', type_name: 'Dvorak', full_name: 'Dvorak', layout: En_Dvorak_layout, capslock_layout: En_Dvorak_capslock_layout, link: 'https://namu.wiki/w/%EB%93%9C%EB%B3%B4%EB%9D%BD'});
+keyboard_layouts.push({KE: 'En', type_name: 'Colemak', full_name: 'Colemak', layout: En_Colemak_layout, capslock_layout: En_Colemak_capslock_layout, link: 'https://namu.wiki/w/%EC%BD%9C%EB%A7%A5'});
+keyboard_layouts.push({KE: 'En', type_name: 'Workman', full_name: 'Workman', layout: En_Workman_layout, capslock_layout: En_Workman_capslock_layout, link: 'https://namu.wiki/w/Workman'});
 
-keyboard_layouts.push({KE: 'Ko', type_name: '2-KSX5002', full_name: '한국 표준 (KS X 5002)', layout: K2_KSX5002_layout, hangeul_combination_table: K2_hangeul_combination_table, old_hangeul_layout_type_name: '2-KSX5002-y'});
+keyboard_layouts.push({KE: 'Ko', type_name: '2-KSX5002', full_name: '한국 표준 (KS X 5002)', layout: K2_KSX5002_layout, hangeul_combination_table: K2_hangeul_combination_table, old_hangeul_layout_type_name: '2-KSX5002-y', link: 'https://namu.wiki/w/%EB%91%90%EB%B2%8C%EC%8B%9D/%EC%9E%90%ED%8C%90%20%EC%A2%85%EB%A5%98#%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%20%ED%91%9C%EC%A4%80%20%EB%91%90%EB%B2%8C%EC%8B%9D%20(KS%20X%205002)%20(1982)'});
 keyboard_layouts.push({KE: 'Ko', type_name: '2-KSX5002-y', full_name: '두벌식 옛한글 (KS X 5002 응용)', layout: K2_KSX5002_y_layout, link: 'https://pat.im/1179'});
 
-keyboard_layouts.push({KE: 'Ko', type_name: '2-KPS9256', full_name: '조선 국규 (KPS 9256)', hangeul_combination_table: K2_hangeul_combination_table, layout: K2_KPS9256_layout});
+keyboard_layouts.push({KE: 'Ko', type_name: '2-KPS9256', full_name: '조선 국규 (KPS 9256)', hangeul_combination_table: K2_hangeul_combination_table, layout: K2_KPS9256_layout, link: 'https://ko.wikipedia.org/wiki/%EB%91%90%EB%B2%8C%EC%8B%9D_%EC%9E%90%ED%8C%90#%EA%B5%AD%EA%B7%9C_9256_%EC%9E%90%ED%8C%90:_%EB%B6%81%ED%95%9C_%ED%91%9C%EC%A4%80'});
 
 keyboard_layouts.push({KE: 'Ko', type_name: '2-Dujule', full_name: '두줄이 (두벌식 줄맞춤 e)', layout: K2_Dujule_layout, hangeul_combination_table: K2_hangeul_combination_table, link: 'https://blog.naver.com/eekdland/224252538464'});
 
-keyboard_layouts.push({KE: 'Ko', type_name: '3-90', full_name: '3-90 (한글 문화원, IBM 세벌식)', layout: K3_90_layout, old_hangeul_layout_type_name: '3-93-y', link: ''});
+keyboard_layouts.push({KE: 'Ko', type_name: '3-90', full_name: '3-90 (한글 문화원, IBM 세벌식)', layout: K3_90_layout, old_hangeul_layout_type_name: '3-93-y', link: 'https://namu.wiki/w/%EC%84%B8%EB%B2%8C%EC%8B%9D/%EC%9E%90%ED%8C%90%20%EC%A2%85%EB%A5%98#3-90%20(1990)'});
 keyboard_layouts.push({KE: 'Ko', type_name: '3-93-y', full_name: '3-93 옛한글 (3-90 응용)', layout: K3_93y_layout, link: 'http://asadal.busan.ac.kr/~gimgs0/hangeul/kbd/'});
 keyboard_layouts.push({KE: 'Ko', type_name: '3-sun2014', full_name: '안종혁 순아래 2014 (3-90 응용)', layout: K3_sun2014_layout, hangeul_combination_table: K3_sun2014_combination_table, link: 'http://cafe.daum.net/3bulsik/JMKX/18'});
 
-keyboard_layouts.push({KE: 'Ko', type_name: '3-91', full_name: '3-91 (공병우 최종 자판) (한글 문화원, 매킨토시 세벌식)', layout: K3_91_layout, extended_sign_layout: K3_91_extended_layout, link: ''});
+keyboard_layouts.push({KE: 'Ko', type_name: '3-91', full_name: '3-91 (공병우 최종 자판) (한글 문화원, 매킨토시 세벌식)', layout: K3_91_layout, extended_sign_layout: K3_91_extended_layout, link: 'https://namu.wiki/w/%EC%84%B8%EB%B2%8C%EC%8B%9D/%EC%9E%90%ED%8C%90%20%EC%A2%85%EB%A5%98#3-91%20(%EA%B3%B5%EB%B3%91%EC%9A%B0%20%EC%B5%9C%EC%A2%85%20%EC%9E%90%ED%8C%90)%20(1991)'});
 keyboard_layouts.push({KE: 'Ko', type_name: '3-91_noshift', full_name: '3-91 조합 순아래', layout: K3_3_91_noshift_layout, hangeul_combination_table: K3_3_91_noshift_combination_table, link: 'http://text.youknowone.org/post/106848470561/3final-noshift'});
 
 keyboard_layouts.push({KE: 'Ko', type_name: 'Sin3-P2', full_name: '신세벌식 P2', layout: K3_Sin3_P2_layout, hangeul_combination_table: K3_Sin3_P2_combination_table, extended_sign_layout: K3_Sin3_extended_sign_layout, old_hangeul_layout_type_name: 'Sin3-P2-y', link: 'https://pat.im/1136'});
